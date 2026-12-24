@@ -1,12 +1,12 @@
 ---
 name: generic-crud-operations
-version: 1.0.0
-description: Master generic table operations for querying, creating, updating, and reading records in any ServiceNow table
+version: 1.1.0
+description: Query, count, create, read, update, and delete records in any ServiceNow table. Use when a task reads or writes table records and no more specific skill applies.
 author: Happy Technologies LLC
 tags: [admin, crud, tables, api, basics]
 platforms: [claude-code, claude-desktop, chatgpt, cursor, any]
 tools:
-  mcp: [SN-Query-Table, SN-Create-Record, SN-Get-Record, SN-Update-Record, SN-Get-Table-Schema]
+  mcp: [SN-Query-Table, SN-Aggregate, SN-Create-Record, SN-Get-Record, SN-Update-Record, SN-Get-Table-Schema, SN-Discover-Table-Schema, SN-Batch-Create, SN-Batch-Update, SN-Bulk-Delete]
   rest: ["/api/now/table/{table}"]
   native: [Bash]
 complexity: beginner
@@ -43,10 +43,9 @@ Parameters:
 ```
 
 **Response includes:**
-- Field names and types
-- Field lengths and mandatory flags
-- Reference table relationships
-- Choice values for choice fields
+- For common built-in tables, a cached summary: key and display fields, required and common fields
+- For other tables, the fields defined on that table (not inherited ones) with type, length, and mandatory flag
+- No choice values; read those from `sys_choice`
 
 **Get Extended Schema:**
 ```
@@ -57,9 +56,9 @@ Parameters:
 ```
 
 **Response includes:**
-- All base schema information
-- Parent/child table relationships
-- Referenced tables and foreign keys
+- The fields defined on that table with types, lengths, and mandatory flags
+- The reference fields and the tables they point to
+- The parent table's sys_id (`super_class`); run the tool on the parent for inherited fields
 
 ### Step 2: Query Records (Read)
 
@@ -105,6 +104,21 @@ Parameters:
   limit: 25
 ```
 
+**Count and Summarize:**
+
+When you only need numbers, use `SN-Aggregate` instead of paging through records or running a GlideAggregate script. It is read-only and returns counts, sums, averages, minimums, and maximums, optionally grouped.
+
+```
+Tool: SN-Aggregate
+Parameters:
+  table_name: incident
+  query: active=true
+  group_by: priority
+  display_value: true
+```
+
+Use `sum_fields`, `avg_fields`, `min_fields`, and `max_fields` (comma-separated field names) for totals and ranges, `having` to filter groups (`count^priority^>^3`), and `order_by` to sort them (`COUNT^DESC`).
+
 ### Step 3: Get Single Record (Read)
 
 Retrieve a specific record by sys_id.
@@ -139,7 +153,7 @@ Parameters:
     short_description: Network connectivity issue in Building A
     description: Users in Building A floor 3 unable to access network resources
     category: network
-    subcategory: connectivity
+    subcategory: dns
     impact: 2
     urgency: 2
     caller_id: <user_sys_id>
@@ -210,7 +224,7 @@ Perform multiple operations efficiently.
 ```
 Tool: SN-Batch-Create
 Parameters:
-  records:
+  operations:
     - table: sys_user_group
       data:
         name: Network Support L1
@@ -231,21 +245,37 @@ Tool: SN-Batch-Update
 Parameters:
   updates:
     - table: incident
-      sys_id: abc123...
+      sys_id: <incident_1_sys_id>
       data:
         state: 6
-        resolution_code: Solved
+        close_code: Solution provided
+        close_notes: Network switch replaced
     - table: incident
-      sys_id: def456...
+      sys_id: <incident_2_sys_id>
       data:
         state: 6
-        resolution_code: Solved
+        close_code: Solution provided
+        close_notes: Network switch replaced
     - table: incident
-      sys_id: ghi789...
+      sys_id: <incident_3_sys_id>
       data:
         state: 6
-        resolution_code: Solved
+        close_code: Solution provided
+        close_notes: Network switch replaced
 ```
+
+### Step 7: Delete Records (Delete)
+
+There is no single-record delete tool. `SN-Bulk-Delete` deletes every record that matches an encoded query, permanently. It runs as a dry run by default: it returns the match count and a sample without writing.
+
+```
+Tool: SN-Bulk-Delete
+Parameters:
+  table: sys_user_group
+  query: sys_id=<group_sys_id>
+```
+
+Check the count and sample, then repeat the call with `dry_run: false` and `expected_count` set to the reported count. The server recounts first and refuses without writing if the count differs.
 
 ## Common Field Patterns
 
@@ -286,8 +316,8 @@ Parameters:
 ```json
 {
   "assigned_to": {
-    "value": "5137153cc611227c000bbd1bd8cd2007",
-    "display_value": "John Smith"
+    "link": "https://<instance>.service-now.com/api/now/table/sys_user/5137153cc611227c000bbd1bd8cd2007",
+    "value": "5137153cc611227c000bbd1bd8cd2007"
   },
   "assigned_to.name": "John Smith",
   "assigned_to.email": "john.smith@example.com"
@@ -336,6 +366,7 @@ Parameters:
 | Tool | Purpose |
 |------|---------|
 | `SN-Query-Table` | Query records with filters |
+| `SN-Aggregate` | Count, sum, and average records, optionally grouped |
 | `SN-Get-Record` | Get single record by sys_id |
 | `SN-Create-Record` | Create new records |
 | `SN-Update-Record` | Update existing records |
@@ -343,6 +374,7 @@ Parameters:
 | `SN-Discover-Table-Schema` | Extended schema with relationships |
 | `SN-Batch-Create` | Create multiple records |
 | `SN-Batch-Update` | Update multiple records |
+| `SN-Bulk-Delete` | Delete every record matching a query (dry run first) |
 
 ### REST API (ChatGPT/Other)
 
@@ -445,12 +477,12 @@ Tool: SN-Batch-Update
 Parameters:
   updates:
     - table: incident
-      sys_id: inc001...
+      sys_id: <incident_1_sys_id>
       data:
         assignment_group: <network_team_id>
         work_notes: Routing to network team per triage
     - table: incident
-      sys_id: inc002...
+      sys_id: <incident_2_sys_id>
       data:
         assignment_group: <network_team_id>
         work_notes: Routing to network team per triage
@@ -490,9 +522,9 @@ Parameters:
 
 ## Related Skills
 
-- `itsm/natural-language-queries` - Natural language search mastery
-- `itsm/quick-reference` - ITSM quick reference card
-- `admin/batch-operations` - Advanced batch operations
+- `natural-language-queries` - Natural language search mastery
+- `quick-reference` - ITSM quick reference card
+- `batch-operations` - Advanced batch operations
 
 ## References
 

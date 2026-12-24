@@ -1,27 +1,25 @@
 ---
 name: multi-turn-ordering
-version: 1.0.1
-description: Configure multi-turn catalog ordering for conversational item selection, variable collection, and order placement via Virtual Agent
+version: 1.1.0
+description: "Order a catalog item through conversation: find it, collect variables, confirm, submit. Use when a user wants to order something in chat, or to design that for Virtual Agent."
 author: Happy Technologies LLC
 tags: [catalog, multi-turn, ordering, virtual-agent, conversational, chatbot, natural-language, service-catalog]
 platforms: [claude-code, claude-desktop, chatgpt, cursor, any]
 tools:
   mcp:
+    - SN-Catalog-Get-Categories
+    - SN-Catalog-Search-Items
+    - SN-Catalog-Get-Item
+    - SN-Catalog-Submit
     - SN-Query-Table
-    - SN-Create-Record
     - SN-Update-Record
-    - SN-Natural-Language-Search
-    - SN-Execute-Background-Script
-    - SN-Discover-Table-Schema
   rest:
+    - /api/sn_sc/servicecatalog/items
     - /api/now/table/sc_cat_item
     - /api/now/table/sc_category
-    - /api/now/table/sc_cat_item_category
     - /api/now/table/item_option_new
-    - /api/now/table/sys_cb_topic
-    - /api/now/table/sys_cb_topic_detail
-    - /api/sn_sc/servicecatalog/items
-    - /api/sn_sc/servicecatalog/cart
+    - /api/now/table/sc_req_item
+    - /api/now/table/sys_cs_topic
   native:
     - Bash
 complexity: advanced
@@ -32,392 +30,167 @@ estimated_time: 25-50 minutes
 
 ## Overview
 
-This skill configures conversational multi-turn ordering flows where users can browse, select, and order catalog items through a guided dialogue. It covers:
+This skill guides a user from "I need a laptop" to a submitted request over several turns:
 
-- Setting up Virtual Agent topics for catalog ordering conversations using `sys_cb_topic`
-- Configuring conversational item discovery and selection from `sc_cat_item` and `sc_category`
-- Designing multi-turn variable collection flows that gather `item_option_new` values step by step
-- Implementing cart management and order placement via the Service Catalog API
-- Handling disambiguation when multiple items match a user's request
-- Managing conversation context across turns for complex ordering scenarios
+- Discovering catalog items and record producers
+- Handling disambiguation when several items match
+- Collecting variable values turn by turn
+- Confirming and submitting the order
+- Planning the same experience in Virtual Agent
 
-**When to use:** When organizations want employees to order catalog items through a chat-based interface (Virtual Agent, Slack, Teams) rather than navigating the traditional catalog portal, or when items require guided, step-by-step variable collection.
-
-**Value proposition:** Multi-turn ordering reduces catalog abandonment rates, improves requester experience by guiding users through complex forms, and enables ordering from messaging platforms without portal access.
+**When to use:** When a user orders from the catalog in a chat rather than the portal, or when a form needs guided, step-by-step input.
 
 ## Prerequisites
 
-- **Plugins:** `com.glide.cs.chatbot` (Virtual Agent), `com.glideapp.servicecatalog` (Service Catalog)
-- **Roles:** `admin`, `virtual_agent_admin`, or `catalog_admin`
-- **Access:** Read/write access to `sc_cat_item`, `sc_category`, `item_option_new`, `sys_cb_topic`, and `sys_cb_topic_detail`
-- **Knowledge:** Understanding of Virtual Agent topic design, NLU models, and Service Catalog API
+- **Roles:** the ordering user must be able to see and order the item; `catalog_admin` to inspect its definition tables
+- **Access:** Service Catalog
+- **Knowledge:** catalog items, variables, and variable sets
 
 ## Procedure
 
-### Step 1: Identify Catalog Items for Conversational Ordering
+### Step 1: Find the Item
 
-Determine which items are suitable for multi-turn ordering. Items with 3-8 variables and clear selection paths work best.
-
-**Using MCP (Claude Code/Desktop):**
 ```
-Tool: SN-Query-Table
+Tool: SN-Catalog-Search-Items
 Parameters:
-  table_name: sc_cat_item
-  query: active=true^type=item^sc_catalogs.titleLIKEService Catalog
-  fields: sys_id,name,short_description,category,sc_catalogs,price,order,availability
+  keyword: laptop
+  limit: 5
+```
+
+`keyword` must appear as written in the name or short description, so search one distinctive word ("laptop", not "new laptop") and try synonyms when nothing matches. To browse instead:
+
+```
+Tool: SN-Catalog-Get-Categories
+Parameters:
+  query: active=true
   limit: 50
-  order_by: category,name
 ```
 
-**Using REST API:**
-```bash
-GET /api/now/table/sc_cat_item?sysparm_query=active=true^type=item&sysparm_fields=sys_id,name,short_description,category,sc_catalogs,price,order&sysparm_limit=50&sysparm_display_value=true
-```
+Then call `SN-Catalog-Search-Items` with `category` set to the chosen category `sys_id`.
 
-**Check variable count per item to assess complexity:**
+### Step 2: Disambiguate
+
+When several items match, show 3-5 of them with name and short description and let the user choose. Never pick for them. `item_type` is `catalog_item` or `record_producer`.
+
+### Step 3: Read the Form
+
 ```
-Tool: SN-Execute-Background-Script
+Tool: SN-Catalog-Get-Item
 Parameters:
-  description: Count variables per catalog item for ordering suitability
-  script: |
-    var items = new GlideRecord('sc_cat_item');
-    items.addQuery('active', true);
-    items.addQuery('type', 'item');
-    items.orderBy('category');
-    items.query();
-
-    var results = [];
-    while (items.next()) {
-      var vars = new GlideAggregate('item_option_new');
-      vars.addQuery('cat_item', items.sys_id);
-      vars.addQuery('active', true);
-      vars.addAggregate('COUNT');
-      vars.query();
-
-      var varCount = 0;
-      if (vars.next()) varCount = parseInt(vars.getAggregate('COUNT'));
-
-      var mandatoryVars = new GlideAggregate('item_option_new');
-      mandatoryVars.addQuery('cat_item', items.sys_id);
-      mandatoryVars.addQuery('active', true);
-      mandatoryVars.addQuery('mandatory', true);
-      mandatoryVars.addAggregate('COUNT');
-      mandatoryVars.query();
-
-      var mandCount = 0;
-      if (mandatoryVars.next()) mandCount = parseInt(mandatoryVars.getAggregate('COUNT'));
-
-      if (varCount > 0) {
-        results.push({
-          name: items.name.toString(),
-          category: items.category.getDisplayValue(),
-          total_variables: varCount,
-          mandatory_variables: mandCount,
-          suitability: varCount <= 8 ? 'Good' : 'Complex'
-        });
-      }
-    }
-
-    gs.info(JSON.stringify(results, null, 2));
+  sys_id: [item_sys_id]
 ```
 
-### Step 2: Design the Conversation Flow
+The result has `variables` (name, label, `type_code`, mandatory, order, default, choices, reference table), `variable_sets`, `ui_policies`, and `client_scripts`.
 
-Map the ordering process into conversation turns:
+- Variables from variable sets can be missing from `variables`. For each entry in `variable_sets`:
+  ```
+  Tool: SN-Query-Table
+  Parameters:
+    table_name: item_option_new
+    query: variable_set=[variable_set_sys_id]^active=true^ORDERBYorder
+    fields: name,question_text,type,mandatory,default_value,reference
+  ```
+- UI policies and client scripts run in the browser, not on submission through this tool. Apply the listed conditions yourself (for example, ask for a field only when its policy would show it).
 
-| Turn | Bot Action | User Response | Data Captured |
-|------|-----------|---------------|---------------|
-| 1 | "What would you like to order?" | "I need a new laptop" | Intent: catalog_order, keyword: laptop |
-| 2 | "I found these options: [list]" | "The performance model" | Item selection |
-| 3 | "What RAM size do you need?" | "16GB" | Variable: ram_size |
-| 4 | "What storage capacity?" | "512GB SSD" | Variable: storage_size |
-| 5 | "Business justification?" | "Current laptop failing" | Variable: justification |
-| 6 | "Confirm order: [summary]" | "Yes, submit" | Cart submission |
+### Step 4: Collect Values
 
-### Step 3: Create the Virtual Agent Topic
+Ask for mandatory fields first, in `order`; offer defaults; skip labels, breaks, and containers. Translate answers by `type_code` (`type` here is the same code on `item_option_new`):
 
-Configure the Virtual Agent topic for catalog ordering.
+| type_code | Field | Value to send |
+|-----------|-------|---------------|
+| 3, 5 | Multiple Choice, Select Box | The choice `value`, not its `text` |
+| 7 | CheckBox | `true` or `false` |
+| 8, 18 | Reference, Lookup Select Box | A reference takes a `sys_id`; resolve it on `reference_table`. For lookups use the looked-up value |
+| 9 | Date | `YYYY-MM-DD` |
+| 10 | Date/Time | `YYYY-MM-DD HH:MM:SS` |
+| 21 | List Collector | Comma-separated `sys_id`s |
+| 2, 6, 16 | Text | The text |
 
-**Using MCP:**
-```
-Tool: SN-Create-Record
-Parameters:
-  table_name: sys_cb_topic
-  fields:
-    name: "Order Catalog Item"
-    description: "Conversational flow for browsing and ordering service catalog items with guided variable collection"
-    category: service_catalog
-    active: true
-    enabled: true
-    nlu_intent: catalog_order
-    greeting_message: "I can help you order from the service catalog. What are you looking for?"
-    fallback_message: "I couldn't find a matching item. Could you describe what you need differently?"
-    end_message: "Your order has been submitted! You'll receive a confirmation email shortly."
-    topic_type: standard
-```
-
-**Using REST API:**
-```bash
-POST /api/now/table/sys_cb_topic
-Content-Type: application/json
-
-{
-  "name": "Order Catalog Item",
-  "description": "Conversational flow for browsing and ordering service catalog items",
-  "category": "service_catalog",
-  "active": "true",
-  "enabled": "true",
-  "nlu_intent": "catalog_order",
-  "greeting_message": "I can help you order from the service catalog. What are you looking for?",
-  "topic_type": "standard"
-}
-```
-
-### Step 4: Configure Topic Details for Item Discovery
-
-Add topic detail nodes that handle item search and selection.
-
-**Create search node:**
-```
-Tool: SN-Create-Record
-Parameters:
-  table_name: sys_cb_topic_detail
-  fields:
-    topic: [topic_sys_id]
-    name: "Search Catalog Items"
-    node_type: script
-    order: 100
-    script: |
-      (function() {
-        var keyword = vaSystem.getLastUserMessage();
-        var items = [];
-
-        var gr = new GlideRecord('sc_cat_item');
-        gr.addQuery('active', true);
-        gr.addQuery('type', 'item');
-        gr.addQuery('nameLIKE' + keyword)
-          .addOrCondition('short_descriptionLIKE' + keyword);
-        gr.setLimit(5);
-        gr.query();
-
-        while (gr.next()) {
-          items.push({
-            sys_id: gr.sys_id.toString(),
-            name: gr.name.toString(),
-            description: gr.short_description.toString(),
-            price: gr.price.toString()
-          });
-        }
-
-        vaVars.items = JSON.stringify(items);
-        return items.length > 0 ? 'found' : 'not_found';
-      })();
-```
-
-**Create disambiguation node for multiple matches:**
-```
-Tool: SN-Create-Record
-Parameters:
-  table_name: sys_cb_topic_detail
-  fields:
-    topic: [topic_sys_id]
-    name: "Disambiguate Items"
-    node_type: user_input
-    order: 200
-    prompt_message: "I found multiple items matching your request. Which one did you mean?"
-    input_type: picker
-    picker_source_variable: items
-```
-
-### Step 5: Configure Variable Collection Nodes
-
-Create conversational nodes that collect each required variable.
-
-**Using MCP:**
-```
-Tool: SN-Execute-Background-Script
-Parameters:
-  description: Create variable collection nodes for catalog item ordering
-  script: |
-    var topicId = '[topic_sys_id]';
-    var itemId = '[cat_item_sys_id]';
-
-    // Get mandatory variables for the item
-    var vars = new GlideRecord('item_option_new');
-    vars.addQuery('cat_item', itemId);
-    vars.addQuery('active', true);
-    vars.addQuery('mandatory', true);
-    vars.orderBy('order');
-    vars.query();
-
-    var nodeOrder = 300;
-    while (vars.next()) {
-      var detail = new GlideRecord('sys_cb_topic_detail');
-      detail.initialize();
-      detail.topic = topicId;
-      detail.name = 'Collect: ' + vars.question_text.toString();
-      detail.node_type = 'user_input';
-      detail.order = nodeOrder;
-      detail.prompt_message = vars.question_text.toString();
-
-      // Map variable type to input type
-      var varType = parseInt(vars.type);
-      if (varType === 3) {
-        detail.input_type = 'picker';
-      } else if (varType === 9) {
-        detail.input_type = 'date';
-      } else if (varType === 2) {
-        detail.input_type = 'text_area';
-      } else {
-        detail.input_type = 'text';
-      }
-
-      detail.mapped_variable = vars.name.toString();
-      detail.insert();
-      nodeOrder += 100;
-    }
-
-    gs.info('Created ' + ((nodeOrder - 300) / 100) + ' variable collection nodes');
-```
-
-### Step 6: Add Order Confirmation and Submission
-
-Create the confirmation and cart submission nodes.
-
-**Create confirmation node:**
-```
-Tool: SN-Create-Record
-Parameters:
-  table_name: sys_cb_topic_detail
-  fields:
-    topic: [topic_sys_id]
-    name: "Confirm Order"
-    node_type: user_input
-    order: 900
-    prompt_message: "Here's your order summary:\n\nItem: {{selected_item_name}}\n{{variable_summary}}\n\nWould you like to submit this order?"
-    input_type: yes_no
-```
-
-**Create submission node using the Service Catalog API:**
-```
-Tool: SN-Create-Record
-Parameters:
-  table_name: sys_cb_topic_detail
-  fields:
-    topic: [topic_sys_id]
-    name: "Submit Order"
-    node_type: script
-    order: 1000
-    script: |
-      (function() {
-        var itemId = vaVars.selected_item_id;
-        var variables = JSON.parse(vaVars.collected_variables || '{}');
-
-        // Create cart item
-        var cart = new sn_sc.CatalogOrderHelper();
-        cart.setRequestedFor(vaSystem.getUserSysId());
-
-        var cartItem = cart.addToCart(itemId);
-        for (var key in variables) {
-          cartItem.setVariable(key, variables[key]);
-        }
-
-        var request = cart.submitOrder();
-        vaVars.request_number = request.number;
-
-        return 'submitted';
-      })();
-```
-
-### Step 7: Test and Publish the Conversation Flow
-
-Validate the multi-turn flow end to end.
-
-**Using MCP:**
+Resolve a person or record the user names:
 ```
 Tool: SN-Query-Table
 Parameters:
-  table_name: sys_cb_topic_detail
-  query: topic=[topic_sys_id]
-  fields: sys_id,name,node_type,order,prompt_message,input_type,mapped_variable
-  limit: 20
-  order_by: order
+  table_name: sys_user
+  query: nameLIKEJane Doe^active=true
+  fields: sys_id,name,email,department
+  limit: 5
 ```
 
-**Using REST API:**
-```bash
-GET /api/now/table/sys_cb_topic_detail?sysparm_query=topic=[topic_sys_id]^ORDERBYorder&sysparm_fields=sys_id,name,node_type,order,prompt_message,input_type,mapped_variable&sysparm_limit=20&sysparm_display_value=true
-```
+### Step 5: Confirm
 
-**Activate the topic:**
+Show the item, price, quantity, who it is for, and every value. Submit only after an explicit yes.
+
+### Step 6: Submit
+
 ```
-Tool: SN-Update-Record
+Tool: SN-Catalog-Submit
 Parameters:
-  table_name: sys_cb_topic
-  sys_id: [topic_sys_id]
-  fields:
-    active: true
-    enabled: true
-    published: true
+  sys_id: [item_sys_id]
+  variables: {"[variable_name]": "[value]"}
+  quantity: 1
+  requested_for: [user_sys_id]
 ```
+
+- The order is placed immediately (no cart) and returns a request number. Each call creates its own request.
+- `Mandatory Variables are required` means a mandatory value is missing; ask for it, including ones from variable sets, and submit again.
+- The server may ignore `requested_for` and order for the authenticated user. When ordering for someone else, read `requested_for` on the request and its items and correct it with `SN-Update-Record` if needed.
+- For a record producer, or any "could not be confirmed" result, the record may already exist. Check the target table first; never resubmit blindly.
+
+### Step 7: Report Status
+
+```
+Tool: SN-Query-Table
+Parameters:
+  table_name: sc_req_item
+  query: request.number=[request_number]
+  fields: number,cat_item,stage,approval,state
+```
+
+## Virtual Agent
+
+To offer this to employees inside ServiceNow chat or a connected channel, use Virtual Agent rather than building records by hand. Check what already exists:
+
+```
+Tool: SN-Query-Table
+Parameters:
+  table_name: sys_cs_topic
+  query: nameLIKEcatalog
+  fields: sys_id,name,active,published
+  limit: 20
+```
+
+Author and publish topics in Virtual Agent Designer; a topic's flow is a design graph that is not practical to create through record writes. Set `make_item_non_conversational` on catalog items that should not be offered conversationally.
 
 ## Tool Usage
 
-### MCP Tools Reference
-
 | Tool | When to Use |
 |------|-------------|
-| `SN-Query-Table` | Query catalog items, variables, categories, topics |
-| `SN-Create-Record` | Create topics, topic details, and catalog configurations |
-| `SN-Update-Record` | Activate and publish topics, update item settings |
-| `SN-Natural-Language-Search` | Find catalog items matching natural language queries |
-| `SN-Execute-Background-Script` | Batch-create conversation nodes and test flows |
-| `SN-Discover-Table-Schema` | Explore Virtual Agent and catalog table schemas |
-
-### REST API Reference
-
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/api/now/table/sc_cat_item` | GET | Query catalog items for ordering |
-| `/api/now/table/item_option_new` | GET | Retrieve item variables for collection |
-| `/api/now/table/sc_category` | GET | Browse catalog categories |
-| `/api/now/table/sys_cb_topic` | GET/POST/PATCH | Manage Virtual Agent topics |
-| `/api/now/table/sys_cb_topic_detail` | GET/POST | Configure conversation flow nodes |
-| `/api/sn_sc/servicecatalog/items` | GET | Service Catalog API for item details |
-| `/api/sn_sc/servicecatalog/cart` | POST | Cart management and order submission |
+| `SN-Catalog-Get-Categories` | Browse categories |
+| `SN-Catalog-Search-Items` | Find items and record producers |
+| `SN-Catalog-Get-Item` | Read the form before asking questions |
+| `SN-Catalog-Submit` | Place the confirmed order |
+| `SN-Query-Table` | Variable-set variables, reference lookups, order status |
 
 ## Best Practices
 
-- **Keep conversations short:** Limit to 5-7 turns maximum; combine related variables into single prompts when possible
-- **Offer quick picks:** Present the 3-5 most popular items first before searching the full catalog
-- **Provide context at each turn:** Remind users what they are ordering and what information is still needed
-- **Handle backtracking:** Allow users to say "go back" or "change my selection" to revise previous answers
-- **Use rich messages:** Display item images, prices, and descriptions using card-style responses
-- **Collect mandatory variables first:** Ask for required fields before optional ones to minimize abandonment
-- **Confirm before submission:** Always show a complete order summary and ask for explicit confirmation
-- **Graceful error handling:** When item search finds no matches, suggest browsing by category or rephrasing the query
+- **Keep conversations short:** combine related questions in one turn
+- **Provide context at each turn:** remind the user what they are ordering and what is still needed
+- **Handle backtracking:** let the user change an earlier answer before submitting
+- **Collect mandatory variables first**
+- **Confirm before submission**
+- **Graceful fallbacks:** when search finds nothing, offer categories
 
 ## Troubleshooting
 
-### Virtual Agent Not Recognizing Catalog Intent
+### Item Search Finds Nothing
 
-**Cause:** NLU model is not trained with sufficient utterances for the catalog ordering intent
-**Solution:** Add training utterances to the `catalog_order` intent such as "I need to order," "request a new," "can I get a," "I want to buy." Retrain the NLU model after adding utterances.
+**Cause:** The keyword phrase does not appear in the name or short description, or the item is inactive
+**Solution:** Search a single word, try synonyms, or browse by category
 
-### Variables Not Being Saved Between Turns
+### Submission Is Rejected
 
-**Cause:** Conversation variables (`vaVars`) are not correctly mapped to catalog variables
-**Solution:** Verify `mapped_variable` on each topic detail node matches the `name` field in `item_option_new`. Check that the variable names in the submission script match exactly.
-
-### Cart Submission Fails
-
-**Cause:** Missing mandatory variables, invalid variable values, or user session issues
-**Solution:** Validate all mandatory variables are collected before the submission node. Add a pre-submission script node that checks for missing values and loops back if needed. Verify `CatalogOrderHelper` is available in the instance.
-
-### Item Search Returns Wrong Results
-
-**Cause:** Search query too broad or catalog items lack descriptive names and keywords
-**Solution:** Improve item `short_description` and `description` fields with searchable keywords. Consider adding a catalog keyword field or using NLU entity extraction to refine the search.
+**Cause:** Missing mandatory variables, invalid values, or the user may not order the item
+**Solution:** Compare the values with the form from `SN-Catalog-Get-Item` (and its variable sets), and check the item's user criteria
 
 ## Examples
 
@@ -468,9 +241,9 @@ Bot: "Submitted! REQ0045124 is pending manager approval."
 
 ## Related Skills
 
-- `catalog/catalog-item-generation` - Generate catalog items from descriptions
-- `catalog/variable-management` - Advanced variable configuration
-- `catalog/item-creation` - Standard catalog item setup
-- `catalog/request-fulfillment` - Post-order fulfillment workflows
-- `catalog/approval-workflows` - Approval routing for orders
-- `genai/playbook-generation` - Generate Virtual Agent playbooks
+- `catalog-item-generation` - Generate catalog items from descriptions
+- `variable-management` - Advanced variable configuration
+- `item-creation` - Standard catalog item setup
+- `request-fulfillment` - Post-order fulfillment workflows
+- `approval-workflows` - Approval routing for orders
+- `playbook-generation` - Generate Virtual Agent playbooks
