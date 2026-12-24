@@ -1,6 +1,6 @@
 ---
 name: sla-analysis
-version: 1.0.2
+version: 1.0.3
 description: SLA performance tracking including breach detection, achievement metrics, and trend analysis
 author: Happy Technologies LLC
 tags: [reporting, sla, performance, metrics, breach, compliance, itil]
@@ -94,11 +94,9 @@ Find SLAs that are approaching breach (>75% elapsed).
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: active=true^has_breached=false^percentage>=75
+  query: active=true^has_breached=false^percentage>=75^ORDERBYDESCpercentage
   fields: sys_id,task,sla,percentage,business_time_left,planned_end_time,stage
   limit: 50
-  order_by: percentage
-  order_direction: desc
 ```
 
 **Using REST API:**
@@ -115,7 +113,7 @@ Query completed SLAs to calculate achievement rates.
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: active=false^has_breached=false^end_timeONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: active=false^has_breached=false^end_time>=javascript:gs.daysAgoStart(30)
   fields: sys_id,task,sla,end_time
   limit: 1000
 ```
@@ -125,7 +123,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: active=false^has_breached=true^end_timeONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: active=false^has_breached=true^end_time>=javascript:gs.daysAgoStart(30)
   fields: sys_id,task,sla,end_time
   limit: 1000
 ```
@@ -154,7 +152,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: has_breached=true^end_timeONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: has_breached=true^end_time>=javascript:gs.daysAgoStart(30)
   fields: sla,task,end_time
   limit: 500
 ```
@@ -170,7 +168,7 @@ For each week, query:
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: has_breached=true^end_timeONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: has_breached=true^end_time>=javascript:gs.daysAgoStart(7)
   fields: sys_id,sla,task
   limit: 500
 ```
@@ -186,7 +184,7 @@ Analyze SLA achievement rates segmented by incident priority.
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: task.sys_class_name=incident^active=false^end_timeONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: task.sys_class_name=incident^active=false^end_time>=javascript:gs.daysAgoStart(30)
   fields: sys_id,task,task.priority,sla,has_breached
   limit: 500
 ```
@@ -311,7 +309,7 @@ Action: Escalate breached P1 incident immediately
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: active=false^end_timeONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: active=false^end_time>=javascript:gs.daysAgoStart(30)
   fields: sys_id,has_breached,sla
   limit: 2000
 ```
@@ -357,7 +355,7 @@ RECOMMENDATIONS:
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: has_breached=true^task.priority=1^sla.nameLIKEResolution^end_timeONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: has_breached=true^task.priority=1^sla.nameLIKEResolution^end_time>=javascript:gs.daysAgoStart(30)
   fields: task,task.number,task.assignment_group,task.category,task.short_description,original_breach_time,end_time
   limit: 50
 ```

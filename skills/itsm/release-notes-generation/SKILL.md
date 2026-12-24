@@ -1,6 +1,6 @@
 ---
 name: release-notes-generation
-version: 1.0.1
+version: 1.0.2
 description: Generate release notes from change requests, stories, and defects for a given release window with categorization, impact summaries, and stakeholder-ready formatting
 author: Happy Technologies LLC
 tags: [itsm, release-notes, change-request, release-management, documentation, stories, defects]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
     - SN-Create-Record
   rest:
@@ -163,7 +162,7 @@ Also check for related incidents reported after similar past releases:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: active=true^short_descriptionLIKE[release_or_product_keyword]^sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: active=true^short_descriptionLIKE[release_or_product_keyword]^sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,number,short_description,priority,state
   limit: 10
 ```
@@ -325,7 +324,7 @@ Parameters:
 | `SN-Natural-Language-Search` | Find related items using natural language | Supplementary discovery |
 | `SN-Create-Record` | Publish release notes as KB article | Documentation |
 | `SN-Update-Record` | Update release record with notes status | Tracking and audit |
-| `SN-Add-Work-Notes` | Document generation process | Audit trail |
+| `SN-Update-Record` | Document generation process | Audit trail |
 | `SN-Get-Table-Schema` | Explore table structures | Setup and field discovery |
 
 ## Best Practices

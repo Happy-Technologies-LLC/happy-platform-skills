@@ -1,6 +1,6 @@
 ---
 name: workflow-creation
-version: 1.0.1
+version: 1.0.2
 description: Programmatic workflow creation via API/MCP - build complete workflows without the UI editor
 author: Happy Technologies LLC
 tags: [admin, workflow, automation, approval, scripting, advanced]
@@ -135,6 +135,7 @@ Parameters:
   table: "incident"
   description: "Auto-assign P1 incidents to on-call engineer"
   condition: "priority=1^state=1"
+  activities: []
 ```
 
 **Using SN-Create-Record:**
@@ -197,7 +198,7 @@ Create each activity with its embedded script.
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Check On-Call Engineer"
   x: 100
   y: 100
@@ -238,7 +239,7 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Assign to On-Call"
   x: 250
   y: 100
@@ -263,11 +264,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Send Notification"
   x: 400
   y: 100
-  type: "notification"
+  activity_definition_sys_id: 0a6c97790a0a0b2756919eb960284334
   script: |
     // Send email notification
     var email = new GlideEmailOutbound();
@@ -287,7 +288,7 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Escalate to Manager"
   x: 250
   y: 250
@@ -360,8 +361,8 @@ Link activities together with transitions.
 ```
 Tool: SN-Create-Transition
 Parameters:
-  from_activity_id: [activity_start_id]
-  to_activity_id: [activity_assign_id]
+  from_activity_sys_id: [activity_start_id]
+  to_activity_sys_id: [activity_assign_id]
 ```
 
 **Transition 1: Start to Assign**
@@ -418,8 +419,8 @@ Update the workflow version with the start activity and publish.
 ```
 Tool: SN-Publish-Workflow
 Parameters:
-  workflow_version_id: [version_sys_id]
-  start_activity_id: [activity_start_id]
+  version_sys_id: [version_sys_id]
+  start_activity_sys_id: [activity_start_id]
 ```
 
 **Using SN-Update-Record:**
@@ -543,11 +544,11 @@ gs.info('[Workflow] Scratchpad data: ' + JSON.stringify(workflow.scratchpad));
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Manager Approval"
   x: 300
   y: 150
-  type: "35433da80a0a029a0028c639a1e51eb4"
+  activity_definition_sys_id: 35433da80a0a029a0028c639a1e51eb4
   script: |
     // Create approval request for manager
     var approval = new GlideRecord('sysapproval_approver');
@@ -565,11 +566,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "CAB Approval"
   x: 300
   y: 150
-  type: "354e911f0a0a029a00e6a0e6ad74206f"
+  activity_definition_sys_id: 354e911f0a0a029a00e6a0e6ad74206f
   script: |
     // Create group approval request
     var approval = new GlideRecord('sysapproval_group');
@@ -586,11 +587,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Create Fulfillment Task"
   x: 350
   y: 150
-  type: "38891b6f0a0a0b1e00efdfdd77602027"
+  activity_definition_sys_id: 38891b6f0a0a0b1e00efdfdd77602027
   script: |
     // Create catalog task
     var task = new GlideRecord('sc_task');
@@ -609,11 +610,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Wait 24 Hours"
   x: 400
   y: 150
-  type: "3961a1da0a0a0b5c00ecd84822f70d85"
+  activity_definition_sys_id: 3961a1da0a0a0b5c00ecd84822f70d85
   script: |
     // Timer configuration is typically in vars field
     // This activity waits before proceeding
@@ -625,11 +626,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Send Email"
   x: 450
   y: 150
-  type: "0a6c97790a0a0b2756919eb960284334"
+  activity_definition_sys_id: 0a6c97790a0a0b2756919eb960284334
   script: |
     // Send notification
     var email = new GlideEmailOutbound();
@@ -646,11 +647,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Update Record Status"
   x: 500
   y: 150
-  type: "1ca8d7cf0a0a0b265e9a000c2c08248c"
+  activity_definition_sys_id: 1ca8d7cf0a0a0b265e9a000c2c08248c
   script: |
     // Set field values
     current.state = 3;  // Closed
@@ -665,11 +666,11 @@ Parameters:
 ```
 Tool: SN-Create-Activity
 Parameters:
-  workflow_version_id: [version_sys_id]
+  workflow_version_sys_id: [version_sys_id]
   name: "Wait for All Approvals"
   x: 400
   y: 200
-  type: "7c9a2ba9c0a801650021ada408de0ebd"
+  activity_definition_sys_id: 7c9a2ba9c0a801650021ada408de0ebd
   script: |
     // Join waits for all incoming transitions to complete
     gs.info('All paths completed - continuing workflow');
@@ -780,9 +781,8 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: wf_history
-  query: context.workflow_version=[version_sys_id]
+  query: context.workflow_version=[version_sys_id]^ORDERBYstarted
   fields: activity.name,state,started,ended,output
-  orderBy: started
 ```
 
 ### Common Debug Queries

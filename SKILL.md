@@ -1,8 +1,8 @@
 ---
 name: happy-platform-skills
-version: 2.5.0
+version: 2.6.0
 author: Happy Technologies LLC
-description: Reusable enterprise platform instructions - 184 skills across 23 categories with a versioned Happy Platform MCP v6.1 contract
+description: Reusable enterprise platform instructions - 184 skills across 23 categories with a versioned Happy Platform MCP 7.x contract
 tags:
   - platform-skills
   - servicenow
@@ -72,11 +72,11 @@ Load one skill with:
 npx hps load itsm/incident-triage
 ```
 
-## Happy Platform MCP v6.1 contract
+## Happy Platform MCP 7.x contract
 
-The bundled contract contains exactly 60 live MCP tools. Docs-only startup
-exposes exactly six docs-only tools: the five documentation tools plus
-`SN-Register-Instance`.
+The bundled contract, generated from server 7.3.1, contains
+exactly 64 live MCP tools. Docs-only startup exposes exactly
+six docs-only tools: the five documentation tools plus `SN-Register-Instance`.
 
 Use only tool names present in the bundled versioned contracts under
 `contracts/`. Prefer live MCP tools for ServiceNow operations. Use background

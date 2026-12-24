@@ -1,6 +1,6 @@
 ---
 name: invoice-management
-version: 1.0.1
+version: 1.0.2
 description: Manage accounts payable invoices including data extraction, PO matching, three-way matching (PO, receipt, invoice), discrepancy identification, and resolution routing
 author: Happy Technologies LLC
 tags: [procurement, invoice, accounts-payable, three-way-match, po-matching, finance]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Create-Record
   rest:
     - /api/now/table/sn_proc_invoice
@@ -57,10 +56,9 @@ Retrieve invoices awaiting processing or matching.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_proc_invoice
-  query: state=pending^ORstate=awaiting_match
+  query: state=pending^ORstate=awaiting_match^ORDERBYdue_date
   fields: sys_id,number,vendor,po_number,invoice_amount,invoice_date,currency,state,due_date
   limit: 25
-  order_by: due_date
 ```
 
 **Using REST API:**
@@ -144,7 +142,7 @@ If matching fails, create an invoice exception case for resolution.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_apo_invoice_case
-  fields:
+  data:
     invoice: [invoice_sys_id]
     purchase_order: [po_sys_id]
     short_description: "Three-way match failure: quantity discrepancy on PO0012345"
@@ -181,7 +179,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_proc_invoice
   sys_id: [invoice_sys_id]
-  fields:
+  data:
     state: matched
     match_status: passed
     work_notes: "Three-way match completed. All line items within tolerance. Ready for payment approval."
@@ -193,7 +191,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_proc_invoice
   sys_id: [invoice_sys_id]
-  fields:
+  data:
     state: exception
     match_status: failed
     work_notes: "Three-way match failed. Exception case CASE0045678 created for quantity discrepancy on lines 2, 5."
@@ -221,7 +219,7 @@ Content-Type: application/json
 | `SN-Natural-Language-Search` | Natural language search for invoices by vendor or amount |
 | `SN-Create-Record` | Create invoice exception cases |
 | `SN-Update-Record` | Update invoice state and match status |
-| `SN-Add-Work-Notes` | Document matching results and decisions |
+| `SN-Update-Record` | Document matching results and decisions |
 
 ### REST API Reference
 
@@ -283,7 +281,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_proc_invoice
   sys_id: a1b2c3d4...
-  fields:
+  data:
     state: matched
     match_status: passed
     work_notes: "Three-way match passed. PO0012345 fully received. All prices match. Ready for payment."

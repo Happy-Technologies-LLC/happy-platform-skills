@@ -1,6 +1,6 @@
 ---
 name: code-review
-version: 1.0.1
+version: 1.0.2
 description: Review ServiceNow code for security vulnerabilities, performance issues, and platform best practices
 author: Happy Technologies LLC
 tags: [development, code-review, security, performance, best-practices, sys-script, sys-script-include, sys-ui-script]
@@ -148,6 +148,18 @@ BAD:
 GOOD:
   gs.log('Authentication attempted for user: ' + username);
   // Never log PII, credentials, or tokens
+```
+
+**2e. Guest Access to Client-Callable Script Includes:**
+```
+VULNERABILITY: Users who are not logged in can run a client-callable script include
+that has no isPublic(), unless glide.script.ccsi.ispublic is false
+BAD:
+  isPublic() is missing, or returns true
+
+GOOD:
+  isPublic: function() { return false; },
+  // Plus an execute ACL of type client_callable_script_include
 ```
 
 ### Step 3: Performance Review Checklist

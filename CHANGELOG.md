@@ -2,6 +2,80 @@
 
 All notable changes to Happy Platform Skills are documented here.
 
+## 2.6.0 - 2026-12-24
+
+### Added
+
+- `contracts/mcp-hosted-skills.json`: the 28 skills that Happy Platform MCP 7.4
+  and later can serve directly over MCP, with a test that keeps each of them
+  self-contained.
+- npm publishing from a `v*` tag through npm Trusted Publishing, with provenance
+  (`.github/workflows/publish.yml`).
+
+### Changed
+
+- Retargeted the catalog from the 6.x server to Happy Platform MCP 7.x. The tool
+  contract is now `contracts/happy-platform-mcp-7.3.1.json` (64 live tools, six
+  in docs-only mode) and is generated from the released server's `tools/list`;
+  the 6.1.0 manifest is removed. It records each tool's arguments, and
+  `npm run validate` rejects unknown or missing ones in skill examples.
+- Re-verified the natural-language fixtures against the 7.3.1 parser, through
+  `SN-Natural-Language-Search`, and renamed them to
+  `contracts/happy-platform-mcp-7.3.1-natural-language.json`. No encoded query
+  changed.
+- `development/mcp-server-installation` 2.0.0: rewritten for 7.x (npm,
+  Homebrew, Docker, platform limits, and the `instance credential bind` step
+  after a 6.x upgrade).
+- `development/servicenow-docs-mcp` 2.0.0: now describes how to use the
+  documentation tools instead of how to build them.
+- `itsm/natural-language-queries` 1.1.0 and `development/fluent-sdk` 1.1.1:
+  target 7.x.
+- The other admin, catalog, CMDB, development, ITSM, knowledge, reporting and
+  security skills that the server serves, plus `catalog/multi-turn-ordering` and
+  `catalog/catalog-item-generation`, now target 7.x, with descriptions that say
+  when to use each one. They teach `SN-Aggregate`, `SN-Upsert-Records`,
+  `SN-Bulk-Update`, `SN-Bulk-Delete` and the `SN-Catalog-*` tools.
+- A Related Skills entry may name a skill from another category by its name
+  alone when that name is unique in the catalog.
+
+### Fixed
+
+- Parameters, table and field names, state values and queries that did not match
+  7.x or ServiceNow. Among them: priority is calculated, so writes to it are
+  ignored; problem `state` and `resolution_code` are read-only over the Table
+  API; `SN-Approve-Change` only sets the `approval` field; and `enforce_acl`
+  takes `REST_Endpoint` ACL sys_ids, not a boolean.
+- `security/acl-management` says that the record tools cannot write ACLs and not
+  to work around that.
+- Client-callable script include examples in `development/script-includes`,
+  `development/client-scripts` and `development/code-assist` return `false` from
+  `isPublic()`. When it returns `true`, or is missing while
+  `glide.script.ccsi.ispublic` is not `false`, users who are not logged in can
+  call the class. `development/code-review` and
+  `admin/configuration-validation` now check for this.
+- `admin/update-set-management` no longer shows a record move by `time_range`,
+  which has no creator or scope filter and no dry run.
+- `admin/batch-operations`: two background scripts that write to many incidents
+  now start as dry runs, and the backfill no longer invents a `contact_type`
+  value.
+- `security/acl-management`: restricted-field examples use a script, because
+  administrators pass role checks.
+- `cmdb/data-quality` computes the age of a discovered CI in days, and
+  `admin/generic-crud-operations` sets `impact` and `urgency` instead of the
+  calculated `priority`.
+- Skills state that `SN-Aggregate`, `SN-Bulk-Update`, `SN-Bulk-Delete`,
+  `SN-Upsert-Records`, the `SN-Batch-Create` rollback and the saved current
+  application need server 7.3.1 or later, and what to do when a server policy
+  refuses a script run or a documentation sync.
+- Across the whole catalog: tool arguments that the 7.x schemas do not accept,
+  `SN-Add-Work-Notes` calls on records other than incidents (now
+  `SN-Update-Record`), date queries that `SN-Query-Table` and `SN-Aggregate`
+  refuse (compound `ON...@` and `BETWEEN` operands, `gs.nowDateTime()`), `ON`
+  filters that lacked the date operands the operator needs (now explicit
+  cutoffs), and
+  `order_by` on query and list tools, which 7.3.1 ignores (now `ORDERBY` in
+  `query`). Each changed skill has a new patch version or higher.
+
 ## 2.5.0 - 2026-10-26
 
 ### Security

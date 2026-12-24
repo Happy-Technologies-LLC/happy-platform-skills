@@ -1,6 +1,6 @@
 ---
 name: conversation-evaluator
-version: 1.0.1
+version: 1.0.2
 description: Evaluate virtual agent conversations for quality including coherence, accuracy, slot filling, intent matching, and hallucination detection
 author: Happy Technologies LLC
 tags: [genai, virtual-agent, conversation, evaluation, quality, coherence, hallucination, intent-matching]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/sys_cs_topic
@@ -59,7 +58,7 @@ Query recent virtual agent conversations, optionally filtered by topic or outcom
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_cs_conversation
-  query: state=closed^sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: state=closed^sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,number,topic,state,channel,opened_at,closed_at,close_reason,user,queue_time,handle_time
   limit: 50
 ```
@@ -263,7 +262,7 @@ Aggregate scores across conversations to identify systemic issues:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_cs_conversation
-  query: state=closed^close_reason=escalated^sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: state=closed^close_reason=escalated^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,topic,close_reason,handle_time
   limit: 200
 ```
@@ -281,7 +280,7 @@ Key quality metrics:
 | `SN-Query-Table` | Retrieve conversations, messages, topics, actions | Core evaluation data gathering |
 | `SN-Natural-Language-Search` | Find conversations by natural language criteria | Targeted investigation |
 | `SN-Update-Record` | Flag conversations with quality issues | Marking for review |
-| `SN-Add-Work-Notes` | Document evaluation findings | Audit trail |
+| `SN-Update-Record` | Document evaluation findings | Audit trail |
 | `SN-Get-Table-Schema` | Explore conversation-related table structures | Setup and discovery |
 
 ## Best Practices

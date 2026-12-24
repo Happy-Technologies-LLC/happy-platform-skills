@@ -272,7 +272,9 @@ created directory is a validation error.
 - Local targets must be included by the npm package manifest; a repository file
   that is excluded from the tarball is not a valid link target.
 - Entries under `## Related Skills` may use a full `category/skill` path, a
-  same-category `skill` slug, or a relative Markdown link to another skill.
+  `skill` name that is in the same category or unique in the catalog, or a
+  relative Markdown link to another skill. Skills served over MCP (listed in
+  `contracts/mcp-hosted-skills.json`) use the bare name only.
 - Every Related Skills target must resolve to a different skill in the catalog;
   anchors, external URLs, self-references, and duplicate targets are invalid.
 - A catalog target is resolvable only when its `SKILL.md` is readable and its

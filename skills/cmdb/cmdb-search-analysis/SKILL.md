@@ -1,6 +1,6 @@
 ---
 name: cmdb-search-analysis
-version: 1.0.2
+version: 1.0.3
 description: Analyze CMDB search requests, interpret natural language CI queries, and provide structured search results with relationships and dependency context
 author: Happy Technologies LLC
 tags: [cmdb, search, analysis, ci, natural-language, query, relationships, discovery]
@@ -102,10 +102,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: cmdb_ci_server
-  query: operational_status=1^os_domainLIKELinux^location.nameLIKENew York^business_criticality=1
+  query: operational_status=1^os_domainLIKELinux^location.nameLIKENew York^business_criticality=1^ORDERBYname
   fields: sys_id,name,sys_class_name,ip_address,os,operational_status,environment,business_criticality,location,support_group
   limit: 50
-  order_by: name
 ```
 
 **Using REST API:**
@@ -284,10 +283,9 @@ When the user's query spans multiple CI classes, search across the base `cmdb_ci
 Tool: SN-Query-Table
 Parameters:
   table_name: cmdb_ci
-  query: nameLIKEpayment^operational_status=1
+  query: nameLIKEpayment^operational_status=1^ORDERBYsys_class_name^ORDERBYname
   fields: sys_id,name,sys_class_name,operational_status,environment,business_criticality,support_group
   limit: 50
-  order_by: sys_class_name,name
 ```
 
 **Using REST API:**

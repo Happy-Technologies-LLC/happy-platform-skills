@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "skills": [
+    { "name": "acl-management", "path": "skills/security/acl-management" },
+    { "name": "application-scope", "path": "skills/admin/application-scope" },
+    { "name": "article-generation", "path": "skills/knowledge/article-generation" },
+    { "name": "automated-testing", "path": "skills/development/automated-testing" },
+    { "name": "batch-operations", "path": "skills/admin/batch-operations" },
+    { "name": "business-rules", "path": "skills/development/business-rules" },
+    { "name": "change-management", "path": "skills/itsm/change-management" },
+    { "name": "client-scripts", "path": "skills/development/client-scripts" },
+    { "name": "data-quality", "path": "skills/cmdb/data-quality" },
+    { "name": "debugging-techniques", "path": "skills/development/debugging-techniques" },
+    { "name": "deployment-workflow", "path": "skills/admin/deployment-workflow" },
+    { "name": "generic-crud-operations", "path": "skills/admin/generic-crud-operations" },
+    { "name": "impact-analysis", "path": "skills/cmdb/impact-analysis" },
+    { "name": "incident-lifecycle", "path": "skills/itsm/incident-lifecycle" },
+    { "name": "incident-triage", "path": "skills/itsm/incident-triage" },
+    { "name": "instance-management", "path": "skills/admin/instance-management" },
+    { "name": "item-creation", "path": "skills/catalog/item-creation" },
+    { "name": "major-incident", "path": "skills/itsm/major-incident" },
+    { "name": "natural-language-queries", "path": "skills/itsm/natural-language-queries" },
+    { "name": "problem-analysis", "path": "skills/itsm/problem-analysis" },
+    { "name": "query-generation", "path": "skills/reporting/query-generation" },
+    { "name": "request-fulfillment", "path": "skills/catalog/request-fulfillment" },
+    { "name": "schema-discovery", "path": "skills/admin/schema-discovery" },
+    { "name": "script-execution", "path": "skills/admin/script-execution" },
+    { "name": "script-includes", "path": "skills/development/script-includes" },
+    { "name": "scripted-rest-apis", "path": "skills/development/scripted-rest-apis" },
+    { "name": "servicenow-docs-mcp", "path": "skills/development/servicenow-docs-mcp" },
+    { "name": "update-set-management", "path": "skills/admin/update-set-management" }
+  ]
+}

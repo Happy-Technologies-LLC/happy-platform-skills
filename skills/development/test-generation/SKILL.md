@@ -1,6 +1,6 @@
 ---
 name: test-generation
-version: 1.0.1
+version: 1.0.2
 description: Generate ATF (Automated Test Framework) tests from requirements or existing functionality including test steps, assertions, and test data
 author: Happy Technologies LLC
 tags: [development, testing, atf, automated-testing, test-framework, test-generation, quality, assertions]
@@ -88,10 +88,9 @@ GET /api/now/table/sys_atf_test?sysparm_query=descriptionLIKE[feature_keyword]&s
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_atf_step_config
-  query: active=true
+  query: active=true^ORDERBYcategory^ORDERBYname
   fields: sys_id,name,category,description,batch_order_constraint
   limit: 50
-  order_by: category,name
 ```
 
 ### Step 2: Create the Test Record
@@ -103,7 +102,7 @@ Generate the test with descriptive metadata.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_test
-  fields:
+  data:
     name: "Validate Incident Priority Calculation Business Rule"
     description: |
       Tests the priority lookup business rule on the incident table.
@@ -148,7 +147,7 @@ Create steps that prepare the test environment with known data.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_step
-  fields:
+  data:
     test: [test_sys_id]
     step_config: [create_record_step_config_sys_id]
     order: 100
@@ -192,7 +191,7 @@ Create steps that validate expected outcomes.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_step
-  fields:
+  data:
     test: [test_sys_id]
     step_config: [assert_record_values_step_config_sys_id]
     order: 200
@@ -217,7 +216,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_step
-  fields:
+  data:
     test: [test_sys_id]
     step_config: [run_server_side_script_step_config_sys_id]
     order: 300
@@ -300,7 +299,7 @@ Ensure test data is cleaned up after execution.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_step
-  fields:
+  data:
     test: [test_sys_id]
     step_config: [delete_record_step_config_sys_id]
     order: 9000
@@ -332,7 +331,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_test_suite_test
-  fields:
+  data:
     test_suite: [suite_sys_id]
     test: [test_sys_id]
     order: 500
@@ -371,10 +370,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_atf_step_result
-  query: test_result=[result_sys_id]
+  query: test_result=[result_sys_id]^ORDERBYstep.order
   fields: sys_id,step,step.description,status,output,start_time,end_time,failure_reason
   limit: 50
-  order_by: step.order
 ```
 
 **Using REST API:**
@@ -455,7 +453,7 @@ GET /api/now/table/sys_atf_test_result?sysparm_query=test=[test_sys_id]^ORDERBYD
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_atf_test
-  fields:
+  data:
     name: "Validate Close Notes Mandatory on Incident Close"
     description: "Verifies that closing an incident without close_notes is blocked by UI policy or business rule."
     status: design

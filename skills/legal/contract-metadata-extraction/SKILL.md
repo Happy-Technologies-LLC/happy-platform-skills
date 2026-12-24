@@ -1,6 +1,6 @@
 ---
 name: contract-metadata-extraction
-version: 1.0.2
+version: 1.0.3
 description: Extract metadata from contracts including parties, effective dates, value, auto-renewal terms, governing law, key contacts, and obligation summaries for portfolio management
 author: Happy Technologies LLC
 tags: [legal, contract, metadata, extraction, clm, renewal, parties, obligations, governing-law]
@@ -251,7 +251,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: clm_obligation
-  fields:
+  data:
     contract: [contract_sys_id]
     short_description: "Annual SOC 2 Type II report delivery"
     obligation_type: vendor_obligation

@@ -1,6 +1,6 @@
 ---
 name: incident-sentiment
-version: 1.0.3
+version: 1.0.4
 description: Analyze incident sentiment from work notes, customer communications, and activity entries to track escalation risk and customer satisfaction
 author: Happy Technologies LLC
 tags: [itsm, incident, sentiment, escalation, customer-satisfaction, nlp, work-notes, analytics]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/incident
@@ -186,38 +185,40 @@ Produce a per-incident sentiment analysis report:
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === SENTIMENT ANALYSIS REPORT ===
-    Incident: [number]
-    Analysis Date: [current_date]
-    Entries Analyzed: [count]
+  data:
+    work_notes: |
+      === SENTIMENT ANALYSIS REPORT ===
+      Incident: [number]
+      Analysis Date: [current_date]
+      Entries Analyzed: [count]
 
-    SENTIMENT TIMELINE:
-    [timestamp] Comment (Customer): NEGATIVE (-0.6)
-      "This is the third time I've called about this issue..."
-    [timestamp] Work Note (Agent): NEUTRAL (0.1)
-      "Reassigned to Network team for further investigation"
-    [timestamp] Comment (Customer): CRITICAL (-0.8)
-      "I need this escalated to management immediately..."
+      SENTIMENT TIMELINE:
+      [timestamp] Comment (Customer): NEGATIVE (-0.6)
+        "This is the third time I've called about this issue..."
+      [timestamp] Work Note (Agent): NEUTRAL (0.1)
+        "Reassigned to Network team for further investigation"
+      [timestamp] Comment (Customer): CRITICAL (-0.8)
+        "I need this escalated to management immediately..."
 
-    CURRENT SENTIMENT: CRITICAL (-0.8)
-    SENTIMENT TREND: Worsening (declined -0.4 over 48 hours)
-    ESCALATION RISK: HIGH (0.78)
+      CURRENT SENTIMENT: CRITICAL (-0.8)
+      SENTIMENT TREND: Worsening (declined -0.4 over 48 hours)
+      ESCALATION RISK: HIGH (0.78)
 
-    RISK FACTORS:
-    - Customer used escalation language ("management", "escalate")
-    - Third contact about same issue (repeat contact indicator)
-    - SLA at 85% consumed with no resolution path identified
-    - Two reassignments in 48 hours
+      RISK FACTORS:
+      - Customer used escalation language ("management", "escalate")
+      - Third contact about same issue (repeat contact indicator)
+      - SLA at 85% consumed with no resolution path identified
+      - Two reassignments in 48 hours
 
-    RECOMMENDED ACTIONS:
-    1. Immediate callback from team lead or manager
-    2. Provide clear timeline for resolution
-    3. Offer interim workaround if available
-    4. Document escalation handling in work notes
+      RECOMMENDED ACTIONS:
+      1. Immediate callback from team lead or manager
+      2. Provide clear timeline for resolution
+      3. Offer interim workaround if available
+      4. Document escalation handling in work notes
 ```
 
 ### Step 8: Batch Sentiment Analysis for Trends
@@ -267,7 +268,7 @@ Parameters:
 | `SN-Natural-Language-Search` | Find incidents using natural language criteria | Initial discovery |
 | `SN-Query-Table` | Retrieve journal entries, emails, incident data | Core data gathering |
 | `SN-Update-Record` | Flag at-risk incidents, update urgency | Proactive intervention |
-| `SN-Add-Work-Notes` | Document sentiment analysis findings | Reports and audit trail |
+| `SN-Update-Record` | Document sentiment analysis findings | Reports and audit trail |
 | `SN-Get-Table-Schema` | Explore table structures for sentiment data | Setup and discovery |
 
 ## Best Practices

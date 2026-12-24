@@ -1,6 +1,6 @@
 ---
 name: data-import
-version: 1.0.0
+version: 1.0.1
 description: Master ServiceNow data import using Import Sets, Transform Maps, and various data sources with robust error handling and performance optimization
 author: Happy Technologies LLC
 tags: [development, data-import, transform-maps, integration, etl, import-sets]
@@ -228,43 +228,43 @@ Define columns matching your source data structure.
 ```
 Tool: SN-Batch-Create
 Parameters:
-  records:
-    - table_name: sys_dictionary
+  operations:
+    - table: sys_dictionary
       data:
         name: u_employee_import
         element: u_employee_id
         column_label: Employee ID
         internal_type: string
         max_length: 40
-    - table_name: sys_dictionary
+    - table: sys_dictionary
       data:
         name: u_employee_import
         element: u_first_name
         column_label: First Name
         internal_type: string
         max_length: 100
-    - table_name: sys_dictionary
+    - table: sys_dictionary
       data:
         name: u_employee_import
         element: u_last_name
         column_label: Last Name
         internal_type: string
         max_length: 100
-    - table_name: sys_dictionary
+    - table: sys_dictionary
       data:
         name: u_employee_import
         element: u_email
         column_label: Email
         internal_type: string
         max_length: 255
-    - table_name: sys_dictionary
+    - table: sys_dictionary
       data:
         name: u_employee_import
         element: u_department
         column_label: Department
         internal_type: string
         max_length: 100
-    - table_name: sys_dictionary
+    - table: sys_dictionary
       data:
         name: u_employee_import
         element: u_hire_date
@@ -313,34 +313,34 @@ Map source columns to target fields.
 ```
 Tool: SN-Batch-Create
 Parameters:
-  records:
-    - table_name: sys_transform_entry
+  operations:
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_employee_id
         target_field: employee_number
         coalesce: true
         order: 100
-    - table_name: sys_transform_entry
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_first_name
         target_field: first_name
         order: 200
-    - table_name: sys_transform_entry
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_last_name
         target_field: last_name
         order: 300
-    - table_name: sys_transform_entry
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_email
         target_field: email
         coalesce: true
         order: 400
-    - table_name: sys_transform_entry
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_department
@@ -1406,19 +1406,19 @@ Parameters:
 # 2. Create field mappings
 Tool: SN-Batch-Create
 Parameters:
-  records:
-    - table_name: sys_transform_entry
+  operations:
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_email
         target_field: email
         coalesce: true
-    - table_name: sys_transform_entry
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_first_name
         target_field: first_name
-    - table_name: sys_transform_entry
+    - table: sys_transform_entry
       data:
         map: [transform_map_sys_id]
         source_field: u_last_name

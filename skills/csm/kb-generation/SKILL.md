@@ -1,6 +1,6 @@
 ---
 name: csm-kb-generation
-version: 1.0.4
+version: 1.0.5
 description: Generate knowledge articles from resolved CSM cases with customer-facing language, structured content, screenshot placeholders, and FAQ sections
 author: Happy Technologies LLC
 tags: [csm, knowledge, kb-generation, case-resolution, customer-facing, faq, documentation]
@@ -63,7 +63,7 @@ Query resolved cases that are good candidates for knowledge articles based on fr
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: state=3^resolution_codeISNOTEMPTY^closed_atONLast 30 days@javascript:gs.beginningOfLast30Days()@javascript:gs.endOfLast30Days()^ORDERBYDESCclosed_at
+  query: state=3^resolution_codeISNOTEMPTY^closed_at>=javascript:gs.daysAgoStart(30)^ORDERBYDESCclosed_at
   fields: sys_id,number,short_description,category,subcategory,resolution_code,resolved_by,product,close_notes,opened_at,closed_at
   limit: 20
 ```
@@ -179,7 +179,7 @@ Compose the article with customer-facing language and create it in ServiceNow.
 Tool: SN-Create-Record
 Parameters:
   table_name: kb_knowledge
-  fields:
+  data:
     short_description: "How to Resolve Online Return Processing Errors"
     kb_knowledge_base: [kb_sys_id]
     kb_category: [category_sys_id]
@@ -251,7 +251,7 @@ Associate the new article with the originating case for traceability.
 Tool: SN-Create-Record
 Parameters:
   table_name: m2m_kb_task
-  fields:
+  data:
     kb_knowledge: [article_sys_id]
     task: [case_sys_id]
 ```
@@ -353,7 +353,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: category=billing^state=3^closed_atONLast 30 days@javascript:gs.beginningOfLast30Days()@javascript:gs.endOfLast30Days()^close_notesISNOTEMPTY
+  query: category=billing^state=3^closed_at>=javascript:gs.daysAgoStart(30)^close_notesISNOTEMPTY
   fields: sys_id,number,short_description,close_notes,resolution_code
   limit: 50
 ```
@@ -378,7 +378,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: kb_knowledge
   sys_id: [article_sys_id]
-  fields:
+  data:
     text: [updated_html_content_with_new_resolution_steps]
     workflow_state: draft
 ```

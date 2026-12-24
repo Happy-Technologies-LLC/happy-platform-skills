@@ -1,6 +1,6 @@
 ---
 name: fluent-sdk
-version: 1.1.0
+version: 1.1.1
 description: Hybrid ServiceNow development using the three-tier approach - NowSDK Fluent for metadata-as-code, MCP REST for runtime operations, and fix scripts as manual fallback
 author: Happy Technologies LLC
 tags: [development, nowsdk, fluent, flows, scoped-apps, metadata-as-code, deployment, catalog, tables, business-rules]
@@ -89,7 +89,7 @@ Do this before writing any Fluent code; code examples in this skill can lag behi
 - **Node.js:** v20.18+ (`node --version`; the `engines` minimum of `@servicenow/sdk` 4.14.0)
 - **NowSDK:** v4.14.0+ (`npm install -g @servicenow/sdk@latest`)
 - **Instance:** ServiceNow SDK plugin enabled, user has `admin` or `sn_sdk.user` role
-- **MCP Server:** happy-platform-mcp 6.1.0+ configured and connected
+- **MCP Server:** happy-platform-mcp 7.x configured and connected
 - **Auth:** `now-sdk auth` completed for target instance
 - **ATF (optional):** CI/CD REST API plugin (`com.glide.continuousdelivery`), role `sn_cicd.sys_ci_automation` or `admin`, and `sn_atf.runner.enabled=true` (false by default on PDIs)
 - **Related Skills:** `development/mcp-server` for MCP tool reference; ServiceNow's upstream `now-sdk` skill (see Foundation) for Fluent orientation

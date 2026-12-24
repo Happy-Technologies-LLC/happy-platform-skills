@@ -1,6 +1,6 @@
 ---
 name: process-mining-insights
-version: 1.0.1
+version: 1.0.2
 description: Generate process mining insights to identify inefficiencies, bottlenecks, compliance deviations, and optimization opportunities from ServiceNow process data
 author: Happy Technologies LLC
 tags: [genai, process-mining, bottleneck, compliance, optimization, analytics, workflow, efficiency]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/sn_process_mining_process
@@ -244,29 +243,31 @@ Compile findings into a structured report for stakeholders:
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
-  sys_id: [process_sys_id]
-  work_notes: |
-    === PROCESS MINING ANALYSIS REPORT ===
-    Process: [process_name]
-    Analysis Date: [current_date]
-    Period: [date_range]
+  table_name: task
+  sys_id: [tracking_task_sys_id]
+  data:
+    work_notes: |
+      === PROCESS MINING ANALYSIS REPORT ===
+      Process: [process_name]
+      Analysis Date: [current_date]
+      Period: [date_range]
 
-    EXECUTIVE SUMMARY:
-    [2-3 sentence summary of key findings]
+      EXECUTIVE SUMMARY:
+      [2-3 sentence summary of key findings]
 
-    TOP BOTTLENECKS:
-    [Ranked list with impact metrics]
+      TOP BOTTLENECKS:
+      [Ranked list with impact metrics]
 
-    COMPLIANCE STATUS:
-    [Conformance rate and critical deviations]
+      COMPLIANCE STATUS:
+      [Conformance rate and critical deviations]
 
-    RECOMMENDATIONS:
-    [Prioritized list with estimated impact]
+      RECOMMENDATIONS:
+      [Prioritized list with estimated impact]
 
-    NEXT STEPS:
-    [Action items with owners and timelines]
+      NEXT STEPS:
+      [Action items with owners and timelines]
 ```
 
 ## Tool Usage
@@ -276,7 +277,7 @@ Parameters:
 | `SN-Query-Table` | Retrieve process, variant, activity, and transition data | Core analysis data gathering |
 | `SN-Natural-Language-Search` | Find processes or cases by natural language | Ad-hoc investigation |
 | `SN-Update-Record` | Update process records with analysis results | Persisting findings |
-| `SN-Add-Work-Notes` | Document analysis and recommendations | Reports and audit trail |
+| `SN-Update-Record` | Document analysis and recommendations | Reports and audit trail |
 | `SN-Get-Table-Schema` | Explore process mining table structures | Setup and field discovery |
 
 ## Best Practices

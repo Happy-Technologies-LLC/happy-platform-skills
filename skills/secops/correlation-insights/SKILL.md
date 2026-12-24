@@ -1,6 +1,6 @@
 ---
 name: correlation-insights
-version: 1.0.0
+version: 1.0.1
 description: Correlate security incidents with related events, vulnerabilities, and threat intelligence to identify attack patterns and common indicators
 author: Happy Technologies LLC
 tags: [secops, correlation, threat-intelligence, siem, attack-patterns, indicators]
@@ -9,7 +9,6 @@ tools:
   mcp:
     - SN-Query-Table
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
     - SN-Update-Record
   rest:
     - /api/now/table/sn_si_incident
@@ -152,7 +151,7 @@ Find incidents with similar attack categories within a relevant time window.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: category=[CATEGORY]^opened_atBETWEENjavascript:gs.dateGenerate('2026-03-01','00:00:00')@javascript:gs.dateGenerate('2026-03-19','23:59:59')^sys_id!=[ANCHOR_SYS_ID]
+  query: category=[CATEGORY]^opened_at>=2026-03-01 00:00:00^opened_at<=2026-03-19 23:59:59^sys_id!=[ANCHOR_SYS_ID]
   fields: sys_id,number,short_description,category,subcategory,priority,state,cmdb_ci,opened_at,affected_user
   limit: 50
 ```
@@ -185,35 +184,36 @@ GET /api/now/table/syslog?sysparm_query=sys_created_onBETWEEN[START_TIME]@[END_T
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_si_incident
   sys_id: [ANCHOR_INCIDENT_SYS_ID]
-  work_notes: |
-    CORRELATION ANALYSIS - [TIMESTAMP]
+  data:
+    work_notes: |
+      CORRELATION ANALYSIS - [TIMESTAMP]
 
-    Shared Observables Found:
-    - IP 203.0.113.50: Also seen in SIR0001234, SIR0001456
-    - Domain malicious-c2.example.com: Seen in SIR0001234
-    - File hash (SHA256) abc123...: Unique to this incident
+      Shared Observables Found:
+      - IP 203.0.113.50: Also seen in SIR0001234, SIR0001456
+      - Domain malicious-c2.example.com: Seen in SIR0001234
+      - File hash (SHA256) abc123...: Unique to this incident
 
-    Related Incidents:
-    - SIR0001234 (High) - Phishing campaign targeting finance dept
-    - SIR0001456 (Medium) - Unauthorized outbound connection
+      Related Incidents:
+      - SIR0001234 (High) - Phishing campaign targeting finance dept
+      - SIR0001456 (Medium) - Unauthorized outbound connection
 
-    Vulnerability Overlap:
-    - CVE-2025-12345 (CVSS 9.8) - Active on affected CI, exploit available
-    - CVE-2025-67890 (CVSS 7.5) - Patched but re-introduced
+      Vulnerability Overlap:
+      - CVE-2025-12345 (CVSS 9.8) - Active on affected CI, exploit available
+      - CVE-2025-67890 (CVSS 7.5) - Patched but re-introduced
 
-    Assessment: High confidence these incidents are part of a coordinated
-    campaign targeting financial systems via spear-phishing with subsequent
-    lateral movement exploiting unpatched vulnerabilities.
+      Assessment: High confidence these incidents are part of a coordinated
+      campaign targeting financial systems via spear-phishing with subsequent
+      lateral movement exploiting unpatched vulnerabilities.
 
-    Recommended Actions:
-    1. Escalate all correlated incidents to Tier 3
-    2. Block identified IOCs at perimeter
-    3. Expedite patching for CVE-2025-12345
-    4. Initiate threat hunt across all finance department assets
+      Recommended Actions:
+      1. Escalate all correlated incidents to Tier 3
+      2. Block identified IOCs at perimeter
+      3. Expedite patching for CVE-2025-12345
+      4. Initiate threat hunt across all finance department assets
 ```
 
 ## Tool Usage
@@ -222,7 +222,7 @@ Parameters:
 |------|---------|
 | SN-Query-Table | Retrieve incidents, observables, vulnerabilities, and logs |
 | SN-Execute-Background-Script | Run advanced correlation scripts across large datasets |
-| SN-Add-Work-Notes | Document correlation findings on incident records |
+| SN-Update-Record | Document correlation findings on incident records |
 | SN-Update-Record | Update incident priority or category based on findings |
 
 ## Best Practices

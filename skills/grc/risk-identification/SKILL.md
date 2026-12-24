@@ -1,6 +1,6 @@
 ---
 name: risk-identification
-version: 1.0.1
+version: 1.0.2
 description: Identify emerging risks, prioritize intake signals, and route candidates into formal GRC risk assessment workflows
 author: Happy Technologies LLC
 tags: [grc, risk, identification, intake, prioritization, governance, assessment]
@@ -12,7 +12,6 @@ tools:
     - SN-Get-Record
     - SN-Create-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/sn_risk_identification
     - /api/now/table/sn_grc_profile
@@ -106,7 +105,7 @@ Route high/medium items into accountable next steps.
 Tool: SN-Create-Record
 Parameters:
   table_name: task
-  fields:
+  data:
     short_description: "Risk identification follow-up"
     description: "Perform formal assessment for high-priority risk candidate."
     priority: 2
@@ -125,7 +124,7 @@ Write final intake rationale with scoring factors and escalation decision.
 | `SN-Get-Record` | Inspect individual candidate details |
 | `SN-Create-Record` | Create follow-up tasks/issues for escalated candidates |
 | `SN-Update-Record` | Update candidate state and priority |
-| `SN-Add-Work-Notes` | Capture audit-ready intake rationale |
+| `SN-Update-Record` | Capture audit-ready intake rationale |
 
 ## Best Practices
 

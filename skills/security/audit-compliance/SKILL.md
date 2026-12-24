@@ -1,6 +1,6 @@
 ---
 name: audit-compliance
-version: 1.0.3
+version: 1.0.4
 description: Comprehensive audit trail analysis, user activity tracking, compliance reporting, and anomaly detection for ServiceNow environments
 author: Happy Technologies LLC
 tags: [security, audit, compliance, monitoring, anomaly-detection, soc, governance]
@@ -70,7 +70,7 @@ This skill covers comprehensive audit and compliance capabilities in ServiceNow:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user^sys_created_onONLast 24 hours
+  query: tablename=sys_user^sys_created_on>=javascript:gs.hoursAgoStart(24)
   fields: documentkey,fieldname,oldvalue,newvalue,user,sys_created_on
   limit: 200
 ```
@@ -80,7 +80,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user_has_role^sys_created_onONLast 7 days
+  query: tablename=sys_user_has_role^sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: documentkey,fieldname,oldvalue,newvalue,user,sys_created_on
   limit: 100
 ```
@@ -90,7 +90,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_security_acl^sys_created_onONLast 30 days
+  query: tablename=sys_security_acl^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: documentkey,fieldname,oldvalue,newvalue,user,sys_created_on
   limit: 100
 ```
@@ -124,7 +124,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: syslog
-  query: messageLIKElogin^sys_created_onONLast 24 hours
+  query: messageLIKElogin^sys_created_on>=javascript:gs.hoursAgoStart(24)
   fields: level,message,source,sys_created_on
   limit: 500
 ```
@@ -134,7 +134,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user^fieldname=failed_attempts^sys_created_onONLast 24 hours
+  query: tablename=sys_user^fieldname=failed_attempts^sys_created_on>=javascript:gs.hoursAgoStart(24)
   fields: documentkey,oldvalue,newvalue,user,sys_created_on
   limit: 100
 ```
@@ -188,7 +188,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: userLIKEadmin^sys_created_onONLast 7 days^tablenameNOT INsyslog,sys_cache,sys_email
+  query: userLIKEadmin^sys_created_on>=javascript:gs.daysAgoStart(7)^tablenameNOT INsyslog,sys_cache,sys_email
   fields: tablename,fieldname,oldvalue,newvalue,user,sys_created_on
   limit: 500
 ```
@@ -198,7 +198,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: syslog
-  query: messageLIKEimpersonat^sys_created_onONLast 30 days
+  query: messageLIKEimpersonat^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: level,message,source,sys_created_on
   limit: 100
 ```
@@ -245,7 +245,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablenameINsys_user,customer_account,hr_core_profile,ast_license^sys_created_onONLast 30 days
+  query: tablenameINsys_user,customer_account,hr_core_profile,ast_license^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: tablename,documentkey,fieldname,user,sys_created_on
   limit: 1000
 ```
@@ -294,7 +294,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user^fieldname=failed_attempts^newvalueGT3^sys_created_onONLast 1 hours
+  query: tablename=sys_user^fieldname=failed_attempts^newvalueGT3^sys_created_on>=javascript:gs.hoursAgoStart(1)
   fields: documentkey,oldvalue,newvalue,user,sys_created_on
   limit: 50
 ```
@@ -425,7 +425,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user_has_role^sys_created_onONLast 24 hours
+  query: tablename=sys_user_has_role^sys_created_on>=javascript:gs.hoursAgoStart(24)
   fields: documentkey,oldvalue,newvalue,user,reason,sys_created_on
   limit: 100
 ```
@@ -468,7 +468,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit_delete
-  query: sys_created_onONLast 7 days
+  query: sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: tablename,documentkey,display_name,deleted_by,sys_created_on
   limit: 100
 ```
@@ -478,7 +478,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit_delete
-  query: tablenameINsys_user,sys_user_has_role,sys_security_acl^sys_created_onONLast 30 days
+  query: tablenameINsys_user,sys_user_has_role,sys_security_acl^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: tablename,documentkey,display_name,deleted_by,sys_created_on
   limit: 100
 ```
@@ -623,11 +623,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: user=john.doe^sys_created_onONLast 30 days
+  query: user=john.doe^sys_created_on>=javascript:gs.daysAgoStart(30)^ORDERBYDESCsys_created_on
   fields: tablename,fieldname,oldvalue,newvalue,sys_created_on
   limit: 500
-  orderBy: sys_created_on
-  orderByDesc: true
 ```
 
 ## Related Skills

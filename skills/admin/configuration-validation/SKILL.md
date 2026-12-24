@@ -1,12 +1,12 @@
 ---
 name: configuration-validation
-version: 1.0.0
+version: 1.0.2
 description: Validate ServiceNow configurations including catalog items, workflows, and business rules
 author: Happy Technologies LLC
 tags: [admin, validation, quality, testing, configuration]
 platforms: [claude-code, claude-desktop, chatgpt, cursor, any]
 tools:
-  mcp: [SN-Validate-Configuration, SN-Query-Table, SN-Get-Table-Schema]
+  mcp: [SN-Validate-Configuration, SN-Query-Table, SN-Get-Record, SN-Get-Table-Schema]
   rest: [/api/now/table/sc_cat_item, /api/now/table/wf_workflow, /api/now/table/sys_script]
   native: [Bash, Read]
 complexity: advanced
@@ -57,14 +57,7 @@ Validate catalog items for completeness, proper configuration, and working depen
 ```
 Tool: SN-Validate-Configuration
 Parameters:
-  type: catalog_item
-  sys_id: <catalog_item_sys_id>
-  checks:
-    - variables
-    - workflows
-    - pricing
-    - approvals
-    - fulfillment
+  catalog_item: <catalog_item_sys_id>
 ```
 
 **If using REST API:**
@@ -140,15 +133,18 @@ Validate workflows for completeness, proper transitions, and no dead-ends.
 
 **If using MCP tools:**
 ```
-Tool: SN-Validate-Configuration
+# SN-Validate-Configuration checks catalog items only; read the workflow records.
+Tool: SN-Query-Table
 Parameters:
-  type: workflow
-  sys_id: <workflow_sys_id>
-  checks:
-    - activities
-    - transitions
-    - conditions
-    - end_states
+  table_name: wf_activity
+  query: workflow_version.workflow=<workflow_sys_id>
+  fields: sys_id,name,activity_definition,x,y
+
+Tool: SN-Query-Table
+Parameters:
+  table_name: wf_transition
+  query: from.workflow_version.workflow=<workflow_sys_id>
+  fields: from,to,condition
 ```
 
 **If using REST API:**
@@ -199,15 +195,12 @@ Validate business rules for proper configuration, syntax, and performance consid
 
 **If using MCP tools:**
 ```
-Tool: SN-Validate-Configuration
+# SN-Validate-Configuration checks catalog items only; review the rule record.
+Tool: SN-Get-Record
 Parameters:
-  type: business_rule
+  table_name: sys_script
   sys_id: <business_rule_sys_id>
-  checks:
-    - syntax
-    - conditions
-    - performance
-    - scope
+  fields: name,when,collection,active,script,filter_condition,order
 ```
 
 **If using REST API:**
@@ -318,6 +311,7 @@ Parameters:
 | Name Convention | Follows naming conventions | Medium |
 | API Name | Unique and descriptive | Medium |
 | Client Callable | Only if needed (security risk) | High |
+| Guest Access | If client callable, `isPublic()` returns `false` unless guests must call it | Critical |
 | Syntax | Valid JavaScript syntax | Critical |
 | Prototype Pattern | Uses proper class pattern | Medium |
 | Documentation | Has JSDoc comments | Low |
@@ -408,7 +402,8 @@ Compile all validation results into a comprehensive report.
 
 | Tool | Purpose | When to Use |
 |------|---------|-------------|
-| `SN-Validate-Configuration` | Comprehensive validation | Primary validation tool |
+| `SN-Validate-Configuration` | Catalog item validation | Catalog items only |
+| `SN-Get-Record` | Read one record | Business rule review |
 | `SN-Query-Table` | Query configuration tables | Detailed inspections |
 | `SN-Get-Table-Schema` | Understand table structure | Validate field references |
 
@@ -455,7 +450,6 @@ Tool: SN-Query-Table
 Parameters:
   table_name: <relevant_table>
   query: sys_id=<object_sys_id>
-  display_value: all
 ```
 
 ### Common Issue 2: Missing Dependencies in Target Instance
@@ -524,7 +518,6 @@ Parameters:
   table_name: sc_cat_item
   query: sys_id=abc123
   fields: name,short_description,active,category,workflow
-  display_value: all
 
 # Result:
 name: "New Laptop Request"

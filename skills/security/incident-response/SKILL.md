@@ -1,6 +1,6 @@
 ---
 name: incident-response
-version: 1.0.1
+version: 1.0.2
 description: Security incident detection, containment, and response procedures for ServiceNow environments
 author: Happy Technologies LLC
 tags: [security, incident-response, soc, threat, containment]
@@ -11,7 +11,6 @@ tools:
     - SN-Create-Record
     - SN-Update-Record
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/sn_si_incident
     - /api/now/table/sys_audit
@@ -59,7 +58,7 @@ This skill covers security incident handling in ServiceNow:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user^fieldname=failed_attempts^newvalueGT5^sys_created_onONLast 24 hours
+  query: tablename=sys_user^fieldname=failed_attempts^newvalueGT5^sys_created_on>=javascript:gs.hoursAgoStart(24)
   fields: documentkey,user,newvalue,sys_created_on
   limit: 100
 ```
@@ -69,7 +68,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: sys_created_onONLast hour^userLIKEadmin
+  query: sys_created_on>=javascript:gs.hoursAgoStart(1)^userLIKEadmin
   fields: tablename,fieldname,oldvalue,newvalue,user,sys_created_on
   limit: 50
 ```
@@ -142,20 +141,21 @@ Parameters:
 
 3. **Document Containment Action:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
-  sys_id: [security_incident_sys_id]
   table_name: sn_si_incident
-  work_notes: |
-    CONTAINMENT ACTION - [TIMESTAMP]
+  sys_id: [security_incident_sys_id]
+  data:
+    work_notes: |
+      CONTAINMENT ACTION - [TIMESTAMP]
 
-    Actions Taken:
-    1. Account locked - sys_user.locked_out = true
-    2. Account deactivated - sys_user.active = false
-    3. Active sessions terminated - v_user_session cleared
+      Actions Taken:
+      1. Account locked - sys_user.locked_out = true
+      2. Account deactivated - sys_user.active = false
+      3. Active sessions terminated - v_user_session cleared
 
-    Performed by: [Analyst Name]
-    Approved by: [Manager Name]
+      Performed by: [Analyst Name]
+      Approved by: [Manager Name]
 ```
 
 ### Phase 4: Investigation
@@ -167,7 +167,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: user=[compromised_user_id]^sys_created_onONLast 7 days
+  query: user=[compromised_user_id]^sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: tablename,fieldname,oldvalue,newvalue,sys_created_on
   limit: 500
 ```
@@ -177,7 +177,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: syslog
-  query: sys_created_onONLast 24 hours^messageLIKElogin
+  query: sys_created_on>=javascript:gs.hoursAgoStart(24)^messageLIKElogin
   fields: level,message,source,sys_created_on
   limit: 200
 ```
@@ -193,27 +193,29 @@ Parameters:
 
 **Document Findings:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: sn_si_incident
   sys_id: [security_incident_sys_id]
-  work_notes: |
-    INVESTIGATION FINDINGS - [TIMESTAMP]
+  data:
+    work_notes: |
+      INVESTIGATION FINDINGS - [TIMESTAMP]
 
-    Timeline:
-    - 14:25 - First failed login attempt
-    - 14:30 - Successful login from IP 203.0.113.50
-    - 14:32 - Accessed HR records
-    - 14:35 - Downloaded employee list
-    - 14:40 - Session terminated by security
+      Timeline:
+      - 14:25 - First failed login attempt
+      - 14:30 - Successful login from IP 203.0.113.50
+      - 14:32 - Accessed HR records
+      - 14:35 - Downloaded employee list
+      - 14:40 - Session terminated by security
 
-    Data Accessed:
-    - hr_core_profile: 150 records viewed
-    - sys_user: 50 records exported
+      Data Accessed:
+      - hr_core_profile: 150 records viewed
+      - sys_user: 50 records exported
 
-    Indicators of Compromise:
-    - External IP (not company VPN)
-    - Outside business hours
-    - Bulk data access pattern
+      Indicators of Compromise:
+      - External IP (not company VPN)
+      - Outside business hours
+      - Bulk data access pattern
 ```
 
 ### Phase 5: Eradication & Recovery

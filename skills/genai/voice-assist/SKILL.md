@@ -1,6 +1,6 @@
 ---
 name: voice-assist
-version: 1.0.1
+version: 1.0.2
 description: Configure AI Voice Agents for ServiceNow including speech-to-text, intent recognition, voice-driven workflows, IVR integration, and conversational AI for voice channels
 author: Happy Technologies LLC
 tags: [genai, voice, conversational-ai, speech-to-text, ivr, intent, virtual-agent, telephony]
@@ -125,7 +125,7 @@ Build Virtual Agent topics optimized for voice interactions.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_cs_topic
-  fields:
+  data:
     name: "Password Reset - Voice"
     description: "Voice-optimized password reset flow with caller verification and DTMF fallback"
     channel: voice
@@ -159,7 +159,7 @@ Add topic detail steps for the voice conversation.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_cs_topic_detail
-  fields:
+  data:
     topic: [topic_sys_id]
     step_type: user_input
     prompt_text: "Please say or enter your employee ID number."
@@ -178,7 +178,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_cs_topic_detail
-  fields:
+  data:
     topic: [topic_sys_id]
     step_type: script_action
     order: 200
@@ -202,7 +202,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_cs_topic_detail
-  fields:
+  data:
     topic: [topic_sys_id]
     step_type: user_input
     prompt_text: "I found your account. Just to confirm, is your name {user_name}? Please say yes or no."
@@ -221,7 +221,7 @@ Train the NLU model to recognize voice-specific utterances.
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_cs_intent
-  fields:
+  data:
     name: password_reset
     description: "Intent for password reset requests via voice channel"
     model: default_nlu_model
@@ -428,7 +428,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_cs_topic
-  fields:
+  data:
     name: "Benefits Inquiry - Voice"
     description: "Voice self-service for benefits plan information, enrollment status, and coverage details"
     channel: voice

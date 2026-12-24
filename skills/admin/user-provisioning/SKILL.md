@@ -1,6 +1,6 @@
 ---
 name: user-provisioning
-version: 1.0.1
+version: 1.0.2
 description: Complete user lifecycle management including creation, role assignment, group membership, and deprovisioning
 author: Happy Technologies LLC
 tags: [admin, user-management, provisioning, roles, groups, security, onboarding, offboarding]
@@ -219,16 +219,16 @@ Parameters:
 ```
 Tool: SN-Batch-Create
 Parameters:
-  records:
-    - table_name: sys_user_has_role
+  operations:
+    - table: sys_user_has_role
       data:
         user: [user_sys_id]
         role: [itil_role_sys_id]
-    - table_name: sys_user_has_role
+    - table: sys_user_has_role
       data:
         user: [user_sys_id]
         role: [knowledge_role_sys_id]
-    - table_name: sys_user_has_role
+    - table: sys_user_has_role
       data:
         user: [user_sys_id]
         role: [approver_user_role_sys_id]
@@ -283,16 +283,16 @@ Parameters:
 ```
 Tool: SN-Batch-Create
 Parameters:
-  records:
-    - table_name: sys_user_grmember
+  operations:
+    - table: sys_user_grmember
       data:
         user: [user_sys_id]
         group: [network_support_group_sys_id]
-    - table_name: sys_user_grmember
+    - table: sys_user_grmember
       data:
         user: [user_sys_id]
         group: [it_operations_group_sys_id]
-    - table_name: sys_user_grmember
+    - table: sys_user_grmember
       data:
         user: [user_sys_id]
         group: [change_advisory_board_sys_id]
@@ -625,22 +625,22 @@ Parameters:
 ```
 Tool: SN-Batch-Create
 Parameters:
-  records:
-    - table_name: sys_user
+  operations:
+    - table: sys_user
       data:
         user_name: user1
         first_name: Alice
         last_name: Johnson
         email: alice.johnson@company.com
         active: true
-    - table_name: sys_user
+    - table: sys_user
       data:
         user_name: user2
         first_name: Bob
         last_name: Williams
         email: bob.williams@company.com
         active: true
-    - table_name: sys_user
+    - table: sys_user
       data:
         user_name: user3
         first_name: Carol

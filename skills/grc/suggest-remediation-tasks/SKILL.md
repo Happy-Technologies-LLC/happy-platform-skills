@@ -1,6 +1,6 @@
 ---
 name: suggest-remediation-tasks
-version: 1.0.2
+version: 1.0.3
 description: Suggest remediation tasks for GRC issues based on control gaps, risk type, and regulatory framework. Generate task lists with owners and deadlines
 author: Happy Technologies LLC
 tags: [grc, remediation, tasks, compliance, risk-mitigation, control-gaps, regulatory]
@@ -267,7 +267,7 @@ After review, create the approved tasks in ServiceNow.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_grc_remediation_task
-  fields:
+  data:
     short_description: "Remediate control gap: Inadequate access review process"
     description: "Address Failed control CTRL0001892..."
     priority: 2

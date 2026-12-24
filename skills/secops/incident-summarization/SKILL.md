@@ -1,6 +1,6 @@
 ---
 name: secops-incident-summarization
-version: 1.0.3
+version: 1.0.4
 description: Generate executive and technical summaries for security incidents including threat classification, affected assets, containment status, and recommended actions
 author: Happy Technologies LLC
 tags: [secops, incident, summarization, executive-summary, threat-classification, reporting]
@@ -9,7 +9,7 @@ tools:
   mcp:
     - SN-Query-Table
     - SN-Get-Record
-    - SN-Add-Work-Notes
+    - SN-Update-Record
     - SN-Natural-Language-Search
   rest:
     - /api/now/table/sn_si_incident
@@ -178,40 +178,41 @@ Compile a high-level summary suitable for CISO and senior leadership.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_si_incident
   sys_id: [INCIDENT_SYS_ID]
-  work_notes: |
-    === EXECUTIVE SUMMARY ===
-    Incident: SIR0009100 | Generated: 2026-03-19 14:00 UTC
+  data:
+    work_notes: |
+      === EXECUTIVE SUMMARY ===
+      Incident: SIR0009100 | Generated: 2026-03-19 14:00 UTC
 
-    CLASSIFICATION:
-    Type: Ransomware | Severity: Critical | Priority: P1
-    Attack Vector: Phishing email with malicious attachment
-    Kill Chain Phase: Actions on Objectives
-    MITRE ATT&CK: T1566.001 (Spearphishing Attachment), T1486 (Data Encrypted for Impact)
+      CLASSIFICATION:
+      Type: Ransomware | Severity: Critical | Priority: P1
+      Attack Vector: Phishing email with malicious attachment
+      Kill Chain Phase: Actions on Objectives
+      MITRE ATT&CK: T1566.001 (Spearphishing Attachment), T1486 (Data Encrypted for Impact)
 
-    BUSINESS IMPACT:
-    Affected System: FILESVR-03 (Production File Server)
-    Business Criticality: High | Department: Finance
-    Impact: File sharing services unavailable for 45 users
-    Data at Risk: Financial reports, accounts payable records
-    Revenue Impact: Estimated $50K/day in operational delays
+      BUSINESS IMPACT:
+      Affected System: FILESVR-03 (Production File Server)
+      Business Criticality: High | Department: Finance
+      Impact: File sharing services unavailable for 45 users
+      Data at Risk: Financial reports, accounts payable records
+      Revenue Impact: Estimated $50K/day in operational delays
 
-    CURRENT STATUS:
-    State: Containment | Progress: 60%
-    - Server isolated from network (COMPLETE)
-    - Forensic image captured (COMPLETE)
-    - Malware analysis in progress (IN PROGRESS)
-    - Backup restoration planned for tomorrow (PENDING)
+      CURRENT STATUS:
+      State: Containment | Progress: 60%
+      - Server isolated from network (COMPLETE)
+      - Forensic image captured (COMPLETE)
+      - Malware analysis in progress (IN PROGRESS)
+      - Backup restoration planned for tomorrow (PENDING)
 
-    KEY DECISIONS NEEDED:
-    1. Approve emergency change for server rebuild (requires CAB approval)
-    2. Determine if regulatory notification is required (legal review pending)
-    3. Authorize overtime for weekend recovery operations
+      KEY DECISIONS NEEDED:
+      1. Approve emergency change for server rebuild (requires CAB approval)
+      2. Determine if regulatory notification is required (legal review pending)
+      3. Authorize overtime for weekend recovery operations
 
-    NEXT UPDATE: 2026-03-19 18:00 UTC
+      NEXT UPDATE: 2026-03-19 18:00 UTC
 ```
 
 ### Step 8: Generate the Technical Summary
@@ -220,61 +221,62 @@ Compile a detailed technical summary for the response team.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_si_incident
   sys_id: [INCIDENT_SYS_ID]
-  work_notes: |
-    === TECHNICAL SUMMARY ===
-    Incident: SIR0009100 | Generated: 2026-03-19 14:00 UTC
+  data:
+    work_notes: |
+      === TECHNICAL SUMMARY ===
+      Incident: SIR0009100 | Generated: 2026-03-19 14:00 UTC
 
-    THREAT DETAILS:
-    Malware Family: LockBit 3.0 variant
-    Initial Access: Phishing email to user J.Doe (Finance)
-    Delivery: .zip attachment containing .iso with embedded .lnk
-    Execution: PowerShell download cradle → Cobalt Strike beacon
-    Lateral Movement: PsExec to FILESVR-03 using harvested credentials
-    Impact: AES-256 encryption of SMB shares (~2TB data)
+      THREAT DETAILS:
+      Malware Family: LockBit 3.0 variant
+      Initial Access: Phishing email to user J.Doe (Finance)
+      Delivery: .zip attachment containing .iso with embedded .lnk
+      Execution: PowerShell download cradle → Cobalt Strike beacon
+      Lateral Movement: PsExec to FILESVR-03 using harvested credentials
+      Impact: AES-256 encryption of SMB shares (~2TB data)
 
-    INDICATORS OF COMPROMISE:
-    IP Addresses:
-    - 198.51.100.45 (C2 server, confidence: 95%)
-    - 203.0.113.78 (payload delivery, confidence: 90%)
-    Domains:
-    - update-service[.]example.com (C2, confidence: 95%)
-    File Hashes (SHA256):
-    - a1b2c3d4...ef56 (initial dropper)
-    - f6e5d4c3...b2a1 (ransomware payload)
-    Email:
-    - invoice-2026@spoofed-domain.com (sender)
+      INDICATORS OF COMPROMISE:
+      IP Addresses:
+      - 198.51.100.45 (C2 server, confidence: 95%)
+      - 203.0.113.78 (payload delivery, confidence: 90%)
+      Domains:
+      - update-service[.]example.com (C2, confidence: 95%)
+      File Hashes (SHA256):
+      - a1b2c3d4...ef56 (initial dropper)
+      - f6e5d4c3...b2a1 (ransomware payload)
+      Email:
+      - invoice-2026@spoofed-domain.com (sender)
 
-    AFFECTED ASSETS:
-    | Asset | Type | IP | Status | Criticality |
-    |-------|------|----|--------|-------------|
-    | FILESVR-03 | Windows Server | 10.1.5.20 | Isolated | High |
-    | WS-FIN-042 | Workstation | 10.2.3.42 | Reimaged | Medium |
+      AFFECTED ASSETS:
+      | Asset | Type | IP | Status | Criticality |
+      |-------|------|----|--------|-------------|
+      | FILESVR-03 | Windows Server | 10.1.5.20 | Isolated | High |
+      | WS-FIN-042 | Workstation | 10.2.3.42 | Reimaged | Medium |
 
-    VULNERABILITIES EXPLOITED:
-    - CVE-2025-21345 (CVSS 8.8) - Windows SMB elevation of privilege
-    - Outdated EDR signatures (not a CVE but contributing factor)
+      VULNERABILITIES EXPLOITED:
+      - CVE-2025-21345 (CVSS 8.8) - Windows SMB elevation of privilege
+      - Outdated EDR signatures (not a CVE but contributing factor)
 
-    RESPONSE TASKS:
-    | Task | Status | Owner | ETA |
-    |------|--------|-------|-----|
-    | Network isolation | Complete | NetOps | Done |
-    | Forensic imaging | Complete | DFIR Team | Done |
-    | Malware reverse engineering | In Progress | Threat Intel | Mar 20 |
-    | IOC blocklist deployment | Complete | SOC | Done |
-    | Backup validation | In Progress | IT Ops | Mar 19 |
-    | Server rebuild | Pending | IT Ops | Mar 20 |
-    | User credential reset | Complete | IAM Team | Done |
-    | Phishing awareness alert | Pending | Comms | Mar 19 |
+      RESPONSE TASKS:
+      | Task | Status | Owner | ETA |
+      |------|--------|-------|-----|
+      | Network isolation | Complete | NetOps | Done |
+      | Forensic imaging | Complete | DFIR Team | Done |
+      | Malware reverse engineering | In Progress | Threat Intel | Mar 20 |
+      | IOC blocklist deployment | Complete | SOC | Done |
+      | Backup validation | In Progress | IT Ops | Mar 19 |
+      | Server rebuild | Pending | IT Ops | Mar 20 |
+      | User credential reset | Complete | IAM Team | Done |
+      | Phishing awareness alert | Pending | Comms | Mar 19 |
 
-    CONTAINMENT VERIFICATION:
-    - Firewall rules blocking C2 IPs: CONFIRMED
-    - DNS sinkhole for C2 domain: CONFIRMED
-    - Affected user credentials reset: CONFIRMED
-    - Network scan for lateral movement indicators: IN PROGRESS
+      CONTAINMENT VERIFICATION:
+      - Firewall rules blocking C2 IPs: CONFIRMED
+      - DNS sinkhole for C2 domain: CONFIRMED
+      - Affected user credentials reset: CONFIRMED
+      - Network scan for lateral movement indicators: IN PROGRESS
 ```
 
 ## Tool Usage
@@ -283,7 +285,7 @@ Parameters:
 |------|---------|
 | SN-Get-Record | Retrieve full incident details by sys_id |
 | SN-Query-Table | Query tasks, observables, vulnerabilities, CIs, and work notes |
-| SN-Add-Work-Notes | Post executive and technical summaries to the incident |
+| SN-Update-Record | Post executive and technical summaries to the incident |
 | SN-Natural-Language-Search | Natural language queries for quick incident lookup |
 
 ## Best Practices

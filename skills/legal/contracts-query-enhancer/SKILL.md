@@ -1,6 +1,6 @@
 ---
 name: contracts-query-enhancer
-version: 1.0.3
+version: 1.0.4
 description: Enhance contract search queries with contextual understanding, mapping natural language to contract fields, obligation types, clause categories, and CLM-specific terminology
 author: Happy Technologies LLC
 tags: [legal, contract, search, query, nlp, clm, natural-language, filtering, discovery]
@@ -73,12 +73,12 @@ This skill transforms natural language contract search queries into precise Serv
 
 | Natural Language | Encoded Query |
 |-----------------|---------------|
-| "expiring this month" | `endsBETWEENjavascript:gs.beginningOfThisMonth()@javascript:gs.endOfThisMonth()` |
-| "expiring next quarter" | `endsBETWEENjavascript:gs.beginningOfNextQuarter()@javascript:gs.endOfNextQuarter()` |
+| "expiring this month" | `ends>=javascript:gs.beginningOfThisMonth()^ends<=javascript:gs.endOfThisMonth()` |
+| "expiring next quarter" | `ends>=javascript:gs.beginningOfNextQuarter()^ends<=javascript:gs.endOfNextQuarter()` |
 | "expiring in 90 days" | `ends<=javascript:gs.daysAgoEnd(-90)^ends>=javascript:gs.daysAgoEnd(0)` |
-| "signed last year" | `startsBETWEENjavascript:gs.beginningOfLastYear()@javascript:gs.endOfLastYear()` |
+| "signed last year" | `starts>=javascript:gs.beginningOfLastYear()^starts<=javascript:gs.endOfLastYear()` |
 | "renewed in 2025" | `renewal_dateBETWEEN2025-01-01@2025-12-31` |
-| "overdue obligations" | `due_date<javascript:gs.now()^state!=complete` |
+| "overdue obligations" | `due_date<javascript:gs.daysAgo(0)^state!=complete` |
 
 ## Procedure
 
@@ -136,10 +136,9 @@ Combine resolved values into an optimized encoded query.
 Tool: SN-Query-Table
 Parameters:
   table_name: ast_contract
-  query: contract_type=saas^vendor=[acme_sys_id]^ends<=javascript:gs.daysAgoEnd(-180)^ends>=javascript:gs.daysAgoEnd(0)^total_cost>100000^active=true
+  query: contract_type=saas^vendor=[acme_sys_id]^ends<=javascript:gs.daysAgoEnd(-180)^ends>=javascript:gs.daysAgoEnd(0)^total_cost>100000^active=true^ORDERBYends
   fields: sys_id,number,short_description,vendor,contract_type,starts,ends,total_cost,auto_renew,notice_period,state
   limit: 50
-  order_by: ends
 ```
 
 ### Step 4: Execute and Validate Results
@@ -170,7 +169,7 @@ Translate obligation-related queries to CLM table searches.
 Tool: SN-Query-Table
 Parameters:
   table_name: clm_obligation
-  query: obligation_type=vendor_obligation^short_descriptionLIKEdata protection^due_dateBETWEENjavascript:gs.beginningOfThisQuarter()@javascript:gs.endOfThisQuarter()^active=true
+  query: obligation_type=vendor_obligation^short_descriptionLIKEdata protection^due_date>=javascript:gs.beginningOfThisQuarter()^due_date<=javascript:gs.endOfThisQuarter()^active=true
   fields: sys_id,short_description,contract,obligation_type,responsible_party,due_date,state,compliance_status,clause_reference
   limit: 50
 ```
@@ -225,7 +224,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sys_filter
-  fields:
+  data:
     title: "Contracts Expiring Next 90 Days - Auto Renew"
     table: ast_contract
     filter: active=true^auto_renew=true^ends<=javascript:gs.daysAgoEnd(-90)^ends>=javascript:gs.daysAgoEnd(0)
@@ -293,10 +292,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: ast_contract
-  query: active=true^auto_renew=true^endsRELATIVELE@dayAgo@-60^endsRELATIVEGE@dayAgo@0
+  query: active=true^auto_renew=true^endsRELATIVELE@dayAgo@-60^endsRELATIVEGE@dayAgo@0^ORDERBYends
   fields: number,short_description,vendor,ends,notice_period,total_cost,contract_administrator
   limit: 50
-  order_by: ends
 ```
 
 ### Example 2: Compliance Audit Query

@@ -1,6 +1,6 @@
 ---
 name: adr-summarization
-version: 1.0.1
+version: 1.0.2
 description: Summarize Architecture Decision Records with context, rationale, trade-offs, and impact analysis for enterprise architecture governance
 author: Happy Technologies LLC
 tags: [enterprise-architecture, adr, architecture-decisions, governance, sn-ea-architecture-decision-record, cmdb]
@@ -116,7 +116,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_ea_architecture_decision_record
-  query: sys_created_on>=javascript:gs.dateGenerate('2025-01-01','00:00:00')^status=accepted
+  query: sys_created_on>=2025-01-01 00:00:00^status=accepted
   fields: sys_id,number,title,status,decision,consequences
   limit: 100
 ```

@@ -1,6 +1,6 @@
 ---
 name: contract-analysis
-version: 1.0.1
+version: 1.0.2
 description: Analyze contracts for key terms, obligations, risks, renewal dates, and compliance requirements with metadata extraction and clause flagging
 author: Happy Technologies LLC
 tags: [legal, contract, analysis, risk, compliance, terms, renewal, legal-service-delivery]
@@ -11,7 +11,6 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Create-Record
   rest:
     - /api/now/table/ast_contract
@@ -81,10 +80,9 @@ Fetch attachments to access the actual contract text for analysis.
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_attachment
-  query: table_name=ast_contract^table_sys_id=[contract_sys_id]
+  query: table_name=ast_contract^table_sys_id=[contract_sys_id]^ORDERBYsys_created_on
   fields: sys_id,file_name,content_type,size_bytes,sys_created_on,sys_created_by
   limit: 20
-  order_by: sys_created_on
 ```
 
 **Using REST API:**
@@ -158,7 +156,7 @@ Create legal tasks for each clause that requires attention or renegotiation.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_legal_task
-  fields:
+  data:
     short_description: "Review unlimited liability clause - Section 8.2"
     description: "Contract [contract_number] contains an unlimited liability provision in Section 8.2. Organization standard requires liability cap at 12 months of fees. Recommend renegotiation to add mutual liability cap."
     legal_case: [case_sys_id]
@@ -192,59 +190,60 @@ Document the complete analysis as work notes on the legal case.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_legal_case
   sys_id: [case_sys_id]
-  work_notes: |
-    === CONTRACT ANALYSIS REPORT ===
-    Contract: [contract_number] - [short_description]
-    Vendor: [vendor_name]
-    Analyst: AI Contract Analyst
-    Date: [current_date]
+  data:
+    work_notes: |
+      === CONTRACT ANALYSIS REPORT ===
+      Contract: [contract_number] - [short_description]
+      Vendor: [vendor_name]
+      Analyst: AI Contract Analyst
+      Date: [current_date]
 
-    CONTRACT OVERVIEW:
-    - Type: [contract_type]
-    - Effective: [start_date] to [end_date]
-    - Total Value: $[total_cost]
-    - Auto-Renewal: [Yes/No] | Notice Period: [notice_period] days
-    - Governing Law: [jurisdiction]
+      CONTRACT OVERVIEW:
+      - Type: [contract_type]
+      - Effective: [start_date] to [end_date]
+      - Total Value: $[total_cost]
+      - Auto-Renewal: [Yes/No] | Notice Period: [notice_period] days
+      - Governing Law: [jurisdiction]
 
-    KEY TERMS SUMMARY:
-    1. Payment: [payment_summary]
-    2. Liability Cap: [liability_summary]
-    3. Indemnification: [indemnity_summary]
-    4. Termination: [termination_summary]
-    5. Data Privacy: [privacy_summary]
-    6. IP Rights: [ip_summary]
-    7. SLA/Performance: [sla_summary]
+      KEY TERMS SUMMARY:
+      1. Payment: [payment_summary]
+      2. Liability Cap: [liability_summary]
+      3. Indemnification: [indemnity_summary]
+      4. Termination: [termination_summary]
+      5. Data Privacy: [privacy_summary]
+      6. IP Rights: [ip_summary]
+      7. SLA/Performance: [sla_summary]
 
-    RISK ASSESSMENT:
-    - Overall Risk Level: [HIGH/MEDIUM/LOW]
-    - Critical Issues: [count]
-    - High-Risk Items: [count]
+      RISK ASSESSMENT:
+      - Overall Risk Level: [HIGH/MEDIUM/LOW]
+      - Critical Issues: [count]
+      - High-Risk Items: [count]
 
-    FLAGGED CLAUSES:
-    1. [CRITICAL] Section 8.2 - Unlimited liability (standard: 12-month cap)
-    2. [HIGH] Section 12.1 - Auto-renew with 30-day notice (standard: 90 days)
-    3. [HIGH] Section 15.3 - No DPA attached (required for data processing)
-    4. [MEDIUM] Section 6.4 - IP assignment broader than industry standard
+      FLAGGED CLAUSES:
+      1. [CRITICAL] Section 8.2 - Unlimited liability (standard: 12-month cap)
+      2. [HIGH] Section 12.1 - Auto-renew with 30-day notice (standard: 90 days)
+      3. [HIGH] Section 15.3 - No DPA attached (required for data processing)
+      4. [MEDIUM] Section 6.4 - IP assignment broader than industry standard
 
-    COMPLIANCE REQUIREMENTS:
-    - GDPR: [compliant/non-compliant] - [details]
-    - SOC 2: [compliant/non-compliant] - [details]
-    - Industry-specific: [details]
+      COMPLIANCE REQUIREMENTS:
+      - GDPR: [compliant/non-compliant] - [details]
+      - SOC 2: [compliant/non-compliant] - [details]
+      - Industry-specific: [details]
 
-    RECOMMENDED ACTIONS:
-    1. Renegotiate liability cap to 12 months of annual fees
-    2. Extend auto-renewal notice period to 90 days
-    3. Execute Data Processing Agreement before contract signing
-    4. Narrow IP assignment clause to deliverables only
+      RECOMMENDED ACTIONS:
+      1. Renegotiate liability cap to 12 months of annual fees
+      2. Extend auto-renewal notice period to 90 days
+      3. Execute Data Processing Agreement before contract signing
+      4. Narrow IP assignment clause to deliverables only
 
-    RENEWAL CALENDAR:
-    - Contract Expires: [end_date]
-    - Renewal Decision Deadline: [notice_date]
-    - Days Until Notice Required: [days_remaining]
+      RENEWAL CALENDAR:
+      - Contract Expires: [end_date]
+      - Renewal Decision Deadline: [notice_date]
+      - Days Until Notice Required: [days_remaining]
 ```
 
 ### Step 8: Update Contract Metadata
@@ -287,7 +286,7 @@ Content-Type: application/json
 | `SN-Get-Record` | Retrieve a single contract or case by sys_id |
 | `SN-Create-Record` | Create legal tasks for flagged clauses |
 | `SN-Update-Record` | Update contract risk level and review metadata |
-| `SN-Add-Work-Notes` | Post the analysis report to the legal case |
+| `SN-Update-Record` | Post the analysis report to the legal case |
 
 ### REST API Reference
 
@@ -381,10 +380,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: ast_contract
-  query: active=true^endsBETWEENjavascript:gs.beginningOfToday()@javascript:gs.daysAgoEnd(-90)
+  query: active=true^ends>=javascript:gs.beginningOfToday()^ends<=javascript:gs.daysAgoEnd(-90)^ORDERBYends
   fields: sys_id,number,short_description,vendor,ends,auto_renew,notice_period,total_cost,risk_level
   limit: 50
-  order_by: ends
 ```
 
 **Result:** 12 contracts expiring, 4 with auto-renew requiring notice within 30 days, 2 with no documented risk assessment. Prioritize these 6 for immediate review.

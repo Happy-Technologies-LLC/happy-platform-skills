@@ -1,6 +1,6 @@
 ---
 name: ci-discovery
-version: 1.0.2
+version: 1.0.3
 description: Configuration Item discovery, classification, and CMDB population strategies
 author: Happy Technologies LLC
 tags: [cmdb, ci, discovery, configuration-management, itil]
@@ -88,9 +88,9 @@ Before adding new CIs, check what exists:
 
 **Using MCP:**
 ```
-Tool: SN-List-CmdbCis
+Tool: SN-Query-Table
 Parameters:
-  ci_class: cmdb_ci_server
+  table_name: cmdb_ci_server
   query: operational_status=1
   fields: name,ip_address,os,sys_class_name
   limit: 100

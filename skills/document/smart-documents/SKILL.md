@@ -1,6 +1,6 @@
 ---
 name: smart-documents
-version: 1.0.1
+version: 1.0.2
 description: Manage smart documents with version control, approval workflows, automated content generation, document templates, merge fields, and distribution
 author: Happy Technologies LLC
 tags: [document, smart-documents, templates, version-control, approval, merge-fields, distribution, generation]
@@ -11,7 +11,6 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Create-Record
   rest:
     - /api/now/table/sn_doc_management
@@ -65,10 +64,9 @@ Templates define the structure, merge fields, and default content for each docum
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_doc_template
-  query: active=true^document_typeLIKEpolicy^ORdocument_typeLIKEcontract^ORdocument_typeLIKEreport
+  query: active=true^document_typeLIKEpolicy^ORdocument_typeLIKEcontract^ORdocument_typeLIKEreport^ORDERBYname
   fields: sys_id,name,description,document_type,category,version,state,merge_field_count,approval_required
   limit: 25
-  order_by: name
 ```
 
 **Using REST API:**
@@ -83,7 +81,7 @@ GET /api/now/table/sn_doc_template?sysparm_query=active=true^ORDERBYname&sysparm
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_template
-  fields:
+  data:
     name: "IT Security Policy Template"
     description: "Standard template for IT security policies with approval workflow. Includes merge fields for department, effective date, and policy owner."
     document_type: policy
@@ -122,7 +120,7 @@ Configure merge fields that pull dynamic data from ServiceNow records into the d
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_merge_field
-  fields:
+  data:
     template: [template_sys_id]
     field_name: "department_name"
     display_label: "Department Name"
@@ -177,7 +175,7 @@ Generate a new document instance from the template, populating merge fields with
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_management
-  fields:
+  data:
     short_description: "IT Security Policy - Remote Access - Engineering Department"
     template: [template_sys_id]
     document_type: policy
@@ -222,7 +220,7 @@ Track revisions and maintain version history.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_version
-  fields:
+  data:
     document: [document_sys_id]
     version_number: "1.1"
     change_description: "Updated remote access VPN requirements per security audit findings. Added MFA requirement for all remote connections."
@@ -237,10 +235,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_doc_version
-  query: document=[document_sys_id]
+  query: document=[document_sys_id]^ORDERBYDESCsys_created_on
   fields: sys_id,version_number,change_description,author,state,sys_created_on,attachment,previous_version
   limit: 20
-  order_by: -sys_created_on
 ```
 
 **Using REST API:**
@@ -271,7 +268,7 @@ Route the document through the configured approval workflow.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_approval
-  fields:
+  data:
     document: [document_sys_id]
     document_version: [version_sys_id]
     approval_type: sequential
@@ -285,7 +282,7 @@ Then create individual approver records:
 Tool: SN-Create-Record
 Parameters:
   table_name: sysapproval_approver
-  fields:
+  data:
     sysapproval: [approval_sys_id]
     approver: [approver_sys_id]
     state: requested
@@ -312,10 +309,9 @@ Content-Type: application/json
 Tool: SN-Query-Table
 Parameters:
   table_name: sysapproval_approver
-  query: sysapproval=[approval_sys_id]
+  query: sysapproval=[approval_sys_id]^ORDERBYorder
   fields: sys_id,approver,state,comments,sys_updated_on,order
   limit: 10
-  order_by: order
 ```
 
 ### Step 6: Publish and Update Document State
@@ -367,7 +363,7 @@ Set up controlled distribution to ensure the right audiences receive the documen
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_distribution
-  fields:
+  data:
     document: [document_sys_id]
     distribution_type: group
     recipient_group: [engineering_group_sys_id]
@@ -413,10 +409,9 @@ Track documents approaching review dates or requiring updates.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_doc_management
-  query: state=published^review_date<=javascript:gs.daysAgoEnd(-30)^review_date>=javascript:gs.beginningOfToday()
+  query: state=published^review_date<=javascript:gs.daysAgoEnd(-30)^review_date>=javascript:gs.beginningOfToday()^ORDERBYreview_date
   fields: sys_id,number,short_description,document_type,owner,review_date,version,department
   limit: 25
-  order_by: review_date
 ```
 
 **Using REST API:**
@@ -426,32 +421,33 @@ GET /api/now/table/sn_doc_management?sysparm_query=state=published^review_dateBE
 
 **Generate a lifecycle report:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_doc_management
   sys_id: [document_sys_id]
-  work_notes: |
-    === DOCUMENT LIFECYCLE STATUS ===
-    Document: [number] - [short_description]
-    Current Version: [version]
-    State: Published
-    Owner: [owner]
+  data:
+    work_notes: |
+      === DOCUMENT LIFECYCLE STATUS ===
+      Document: [number] - [short_description]
+      Current Version: [version]
+      State: Published
+      Owner: [owner]
 
-    VERSION HISTORY:
-    - v1.0 (2026-01-15) - Initial publication
-    - v1.1 (2026-03-19) - Updated MFA requirements
+      VERSION HISTORY:
+      - v1.0 (2026-01-15) - Initial publication
+      - v1.1 (2026-03-19) - Updated MFA requirements
 
-    APPROVAL HISTORY:
-    - v1.0: Approved by Security Governance (2026-01-12), CISO (2026-01-14)
-    - v1.1: Approved by Security Governance (2026-03-17), CISO (2026-03-19)
+      APPROVAL HISTORY:
+      - v1.0: Approved by Security Governance (2026-01-12), CISO (2026-01-14)
+      - v1.1: Approved by Security Governance (2026-03-17), CISO (2026-03-19)
 
-    DISTRIBUTION:
-    - Engineering: 45/50 acknowledged (90%)
-    - IT Operations: 28/30 acknowledged (93%)
-    - Outstanding: 7 users past deadline
+      DISTRIBUTION:
+      - Engineering: 45/50 acknowledged (90%)
+      - IT Operations: 28/30 acknowledged (93%)
+      - Outstanding: 7 users past deadline
 
-    NEXT REVIEW: 2027-04-01 (378 days)
-    ACTION: Schedule review kickoff for 2027-02-01
+      NEXT REVIEW: 2027-04-01 (378 days)
+      ACTION: Schedule review kickoff for 2027-02-01
 ```
 
 ## Tool Usage
@@ -465,7 +461,7 @@ Parameters:
 | `SN-Get-Record` | Retrieve a specific document or template record |
 | `SN-Create-Record` | Create documents, versions, approvals, distributions, merge fields |
 | `SN-Update-Record` | Update document state, publish, archive |
-| `SN-Add-Work-Notes` | Document lifecycle events and review notes |
+| `SN-Update-Record` | Document lifecycle events and review notes |
 
 ### REST API Reference
 
@@ -542,7 +538,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_version
-  fields:
+  data:
     document: [ir_procedure_sys_id]
     version_number: "3.2"
     change_description: "Added ransomware response playbook (Section 7). Updated escalation matrix to include Cyber Insurance carrier notification. Revised recovery time objectives per 2026 BCP update."
@@ -571,7 +567,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_management
-  fields:
+  data:
     short_description: "Mutual NDA - TechPartners Inc - Vendor Onboarding"
     template: [nda_template_sys_id]
     document_type: contract

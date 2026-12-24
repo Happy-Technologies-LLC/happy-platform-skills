@@ -1,6 +1,6 @@
 ---
 name: agile-story-generation
-version: 1.0.1
+version: 1.0.2
 description: Generate user stories from requirements or feature descriptions with acceptance criteria, story point estimation, epic linking, and sprint assignment
 author: Happy Technologies LLC
 tags: [spm, agile, user-stories, scrum, backlog, sprint, epic, story-points]
@@ -105,7 +105,7 @@ For each identified story, create a record in the `rm_story` table.
 Tool: SN-Create-Record
 Parameters:
   table_name: rm_story
-  fields:
+  data:
     short_description: "As a [persona], I want to [action] so that [benefit]"
     description: |
       ## User Story
@@ -183,7 +183,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: rm_story
   sys_id: [story_sys_id]
-  fields:
+  data:
     story_points: 5
     blocked: false
 ```
@@ -312,7 +312,7 @@ GET /api/now/table/rm_story?sysparm_query=epic=[epic_sys_id]^ORDERBYpriority&sys
 Tool: SN-Create-Record
 Parameters:
   table_name: rm_story
-  fields:
+  data:
     short_description: "As a mobile app user, I want to reset my password from the login screen so that I can regain access to my account"
     story_points: 5
     epic: [auth_epic_sys_id]

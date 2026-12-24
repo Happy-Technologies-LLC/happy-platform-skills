@@ -1,6 +1,6 @@
 ---
 name: itsm-email-recommendation
-version: 1.0.4
+version: 1.0.5
 description: Generate professional email responses for IT service cases with technical context, resolution steps, and next actions
 author: Happy Technologies LLC
 tags: [itsm, email, recommendation, incident, communication, resolution, professional, support]
@@ -11,7 +11,6 @@ tools:
     - SN-Get-Record
     - SN-Update-Record
     - SN-Natural-Language-Search
-    - SN-Add-Work-Notes
     - SN-Execute-Background-Script
   rest:
     - /api/now/table/incident
@@ -288,23 +287,24 @@ Save the recommended email as a work note and optionally add as a customer-visib
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === RECOMMENDED EMAIL RESPONSE ===
-    Type: [Acknowledgment/Status Update/Resolution/Escalation]
-    Recipient: [Caller Name and Email]
+  data:
+    work_notes: |
+      === RECOMMENDED EMAIL RESPONSE ===
+      Type: [Acknowledgment/Status Update/Resolution/Escalation]
+      Recipient: [Caller Name and Email]
 
-    Subject: [Subject line]
+      Subject: [Subject line]
 
-    [Full email body]
+      [Full email body]
 
-    === REFERENCES ===
-    KB Articles: [KB numbers referenced]
-    Related Change: [CHG number if applicable]
-    Related Problem: [PRB number if applicable]
+      === REFERENCES ===
+      KB Articles: [KB numbers referenced]
+      Related Change: [CHG number if applicable]
+      Related Problem: [PRB number if applicable]
 ```
 
 ## Tool Usage
@@ -317,7 +317,7 @@ Parameters:
 | `SN-Query-Table` | Query email history, work notes, related records |
 | `SN-Natural-Language-Search` | Find relevant knowledge articles for email references |
 | `SN-Update-Record` | Update incident with email notification details |
-| `SN-Add-Work-Notes` | Document the recommended email |
+| `SN-Update-Record` | Document the recommended email |
 | `SN-Execute-Background-Script` | Gather cross-record context, bulk email generation |
 
 ### REST API Reference

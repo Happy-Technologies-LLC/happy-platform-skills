@@ -1,6 +1,6 @@
 ---
 name: itsm-chat-reply-recommendation
-version: 1.0.4
+version: 1.0.5
 description: Generate recommended chat replies for ITSM agents based on incident context, knowledge base matches, and resolution history
 author: Happy Technologies LLC
 tags: [itsm, chat, recommendation, virtual-agent, live-agent, incident, knowledge, resolution]
@@ -11,7 +11,6 @@ tools:
     - SN-Get-Record
     - SN-Natural-Language-Search
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Execute-Background-Script
   rest:
     - /api/now/table/incident
@@ -213,19 +212,20 @@ Log the recommended reply and any actions taken.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === CHAT REPLY RECOMMENDATION ===
-    Context: [Brief issue summary]
-    KB Match: KB[number] - [Title] (confidence: high/medium/low)
-    Similar Incidents: [INC numbers]
-    Known Error: [PRB number if applicable]
+  data:
+    work_notes: |
+      === CHAT REPLY RECOMMENDATION ===
+      Context: [Brief issue summary]
+      KB Match: KB[number] - [Title] (confidence: high/medium/low)
+      Similar Incidents: [INC numbers]
+      Known Error: [PRB number if applicable]
 
-    Recommended Reply: [Reply type - Solution/Workaround/Troubleshooting/Escalation]
-    [Reply text used]
+      Recommended Reply: [Reply type - Solution/Workaround/Troubleshooting/Escalation]
+      [Reply text used]
 ```
 
 ## Tool Usage
@@ -238,7 +238,7 @@ Parameters:
 | `SN-Query-Table` | Search interactions, KB articles, similar incidents, known errors |
 | `SN-Natural-Language-Search` | Natural language knowledge base search |
 | `SN-Update-Record` | Update incident state or assignment during chat |
-| `SN-Add-Work-Notes` | Document recommended replies and actions |
+| `SN-Update-Record` | Document recommended replies and actions |
 | `SN-Execute-Background-Script` | Complex matching logic or bulk recommendation analysis |
 
 ### REST API Reference

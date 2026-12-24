@@ -54,8 +54,10 @@ try {
     'scripts/package-verification-lib.mjs',
     'scripts/refresh-mcp-tool-contract.mjs',
     'scripts/check-natural-language-contract.mjs',
-    'contracts/happy-platform-mcp-6.1.0.json',
-    'contracts/happy-platform-mcp-6.1.0-natural-language.json',
+    'scripts/mcp-server-client.mjs',
+    'contracts/happy-platform-mcp-7.3.1.json',
+    'contracts/happy-platform-mcp-7.3.1-natural-language.json',
+    'contracts/mcp-hosted-skills.json',
     'contracts/README.md',
     'skills/itsm/incident-triage/SKILL.md'
   ];

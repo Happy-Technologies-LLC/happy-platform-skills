@@ -1,6 +1,6 @@
 ---
 name: code-assist
-version: 1.0.1
+version: 1.0.2
 description: AI-assisted code generation for ServiceNow business rules, client scripts, script includes, and UI scripts with best practices
 author: Happy Technologies LLC
 tags: [development, code-generation, business-rules, client-scripts, script-includes, ui-scripts, sys-script, sys-script-include, sys-ui-script]
@@ -375,6 +375,12 @@ Parameters:
           return JSON.stringify({valid: false});
         },
 
+        // Without isPublic(), guests can call this class unless
+        // glide.script.ccsi.ispublic is false
+        isPublic: function() {
+          return false;
+        },
+
         type: 'IncidentAjax'
       });
 ```
@@ -572,6 +578,8 @@ Parameters:
           }
           return JSON.stringify({sys_id: '', name: ''});
         },
+        // Signed-in users only: guests are refused
+        isPublic: function() { return false; },
         type: 'AutoAssignmentEngine'
       });
 

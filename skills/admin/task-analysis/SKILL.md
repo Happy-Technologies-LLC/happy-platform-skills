@@ -1,6 +1,6 @@
 ---
 name: task-analysis
-version: 1.0.1
+version: 1.0.2
 description: Analyze task trends, identify bottlenecks, predict SLA breaches, and recommend workload redistribution
 author: Happy Technologies LLC
 tags: [admin, task, analysis, bottleneck, sla, workload, trends, capacity, planning]
@@ -11,7 +11,7 @@ tools:
     - SN-Get-Record
     - SN-Natural-Language-Search
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/task
     - /api/now/table/sc_task
@@ -162,10 +162,9 @@ Analyze task SLA records to identify tasks at risk of breaching.
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: stage=in_progress^has_breached=false^planned_end_time<=javascript:gs.hoursAgoEnd(-24)
+  query: stage=in_progress^has_breached=false^planned_end_time<=javascript:gs.hoursAgoEnd(-24)^ORDERBYplanned_end_time
   fields: sys_id,task,task.number,task.short_description,task.assignment_group,task.assigned_to,task.priority,sla,planned_end_time,percentage,business_percentage,stage
   limit: 50
-  order_by: planned_end_time
 ```
 
 **Using REST API:**
@@ -349,46 +348,47 @@ Based on the analysis, produce actionable recommendations.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
-  table_name: sys_user_group
-  sys_id: [group_sys_id]
-  work_notes: |
-    === TASK ANALYSIS & WORKLOAD REPORT ===
-    Group: Service Desk Team A
-    Date: 2026-03-19
+  table_name: task
+  sys_id: [tracking_task_sys_id]
+  data:
+    work_notes: |
+      === TASK ANALYSIS & WORKLOAD REPORT ===
+      Group: Service Desk Team A
+      Date: 2026-03-19
 
-    CURRENT STATE:
-    - Active tasks: 87
-    - Unassigned: 12
-    - Members: 8 active
-    - Average per person: 10.9 tasks
+      CURRENT STATE:
+      - Active tasks: 87
+      - Unassigned: 12
+      - Members: 8 active
+      - Average per person: 10.9 tasks
 
-    WORKLOAD DISTRIBUTION:
-    - Alice Johnson: 18 tasks (5 P1/P2) - OVERLOADED
-    - Bob Smith: 15 tasks (3 P1/P2)
-    - Carol Davis: 12 tasks (2 P1/P2)
-    - Dan Wilson: 11 tasks (1 P1/P2)
-    - Eve Martinez: 10 tasks (2 P1/P2)
-    - Frank Lee: 8 tasks (0 P1/P2)
-    - Grace Chen: 7 tasks (1 P1/P2)
-    - Henry Patel: 6 tasks (0 P1/P2) - CAPACITY AVAILABLE
+      WORKLOAD DISTRIBUTION:
+      - Alice Johnson: 18 tasks (5 P1/P2) - OVERLOADED
+      - Bob Smith: 15 tasks (3 P1/P2)
+      - Carol Davis: 12 tasks (2 P1/P2)
+      - Dan Wilson: 11 tasks (1 P1/P2)
+      - Eve Martinez: 10 tasks (2 P1/P2)
+      - Frank Lee: 8 tasks (0 P1/P2)
+      - Grace Chen: 7 tasks (1 P1/P2)
+      - Henry Patel: 6 tasks (0 P1/P2) - CAPACITY AVAILABLE
 
-    SLA RISK:
-    - 14 tasks at 75%+ SLA consumption (breach within 24 hours)
-    - 3 tasks already breached
-    - Highest risk: Alice Johnson (5 tasks at risk)
+      SLA RISK:
+      - 14 tasks at 75%+ SLA consumption (breach within 24 hours)
+      - 3 tasks already breached
+      - Highest risk: Alice Johnson (5 tasks at risk)
 
-    TRENDS (8 weeks):
-    - Creation rate: 45/week average (trending up +8%)
-    - Closure rate: 41/week average (stable)
-    - Backlog growing at ~4 tasks/week
+      TRENDS (8 weeks):
+      - Creation rate: 45/week average (trending up +8%)
+      - Closure rate: 41/week average (stable)
+      - Backlog growing at ~4 tasks/week
 
-    RECOMMENDATIONS:
-    1. IMMEDIATE: Redistribute 5 tasks from Alice to Henry/Grace (capacity available)
-    2. IMMEDIATE: Assign 12 unassigned tasks prioritizing SLA-at-risk items
-    3. SHORT-TERM: Backlog growing - request 1 additional team member or cross-train
-    4. PROCESS: Investigate high reassignment rate (avg 2.3 per task) - routing rules may need tuning
+      RECOMMENDATIONS:
+      1. IMMEDIATE: Redistribute 5 tasks from Alice to Henry/Grace (capacity available)
+      2. IMMEDIATE: Assign 12 unassigned tasks prioritizing SLA-at-risk items
+      3. SHORT-TERM: Backlog growing - request 1 additional team member or cross-train
+      4. PROCESS: Investigate high reassignment rate (avg 2.3 per task) - routing rules may need tuning
 ```
 
 ## Tool Usage
@@ -401,7 +401,7 @@ Parameters:
 | `SN-Get-Record` | Retrieve individual task or group details |
 | `SN-Natural-Language-Search` | Find tasks matching natural language descriptions |
 | `SN-Execute-Background-Script` | Complex aggregations, trend analysis, workload calculations |
-| `SN-Add-Work-Notes` | Post analysis reports and recommendations |
+| `SN-Update-Record` | Post analysis reports and recommendations |
 
 ### REST API Reference
 
@@ -463,10 +463,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: task_sla
-  query: stage=in_progress^has_breached=false^planned_end_time<=javascript:gs.hoursAgoEnd(-24)^planned_end_time>=javascript:gs.beginningOfToday()
+  query: stage=in_progress^has_breached=false^planned_end_time<=javascript:gs.hoursAgoEnd(-24)^planned_end_time>=javascript:gs.beginningOfToday()^ORDERBYplanned_end_time
   fields: task.number,task.short_description,task.assigned_to,task.assignment_group,planned_end_time,business_percentage
   limit: 30
-  order_by: planned_end_time
 ```
 
 ### Example 3: New Manager Onboarding

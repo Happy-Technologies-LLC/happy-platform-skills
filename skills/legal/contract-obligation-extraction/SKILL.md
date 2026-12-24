@@ -1,6 +1,6 @@
 ---
 name: contract-obligation-extraction
-version: 1.0.1
+version: 1.0.2
 description: Extract obligations from contract documents including deadlines, deliverables, payment terms, SLA commitments, and termination conditions with compliance tracking
 author: Happy Technologies LLC
 tags: [legal, contract, obligation, extraction, compliance, tracking, deadlines, legal-service-delivery]
@@ -11,7 +11,6 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Create-Record
   rest:
     - /api/now/table/ast_contract
@@ -71,10 +70,9 @@ Retrieve attachments:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_attachment
-  query: table_name=ast_contract^table_sys_id=[contract_sys_id]
+  query: table_name=ast_contract^table_sys_id=[contract_sys_id]^ORDERBYsys_created_on
   fields: sys_id,file_name,content_type,size_bytes,sys_created_on
   limit: 20
-  order_by: sys_created_on
 ```
 
 **Using REST API:**
@@ -187,7 +185,7 @@ Build a consolidated obligation register by creating legal tasks for each extrac
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_legal_task
-  fields:
+  data:
     short_description: "Payment obligation - Monthly license fee $25,000"
     description: |
       Contract: [contract_number]
@@ -212,7 +210,7 @@ Repeat for each obligation category. Example for SLA tracking:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_legal_task
-  fields:
+  data:
     short_description: "SLA monitoring - 99.95% uptime commitment"
     description: |
       Contract: [contract_number]
@@ -257,10 +255,9 @@ Query existing obligation tasks to track compliance status.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_legal_task
-  query: legal_case.legal_matter=[matter_sys_id]^task_type=obligation_tracking
+  query: legal_case.legal_matter=[matter_sys_id]^task_type=obligation_tracking^ORDERBYdue_date
   fields: sys_id,number,short_description,state,due_date,assigned_to,priority,work_notes
   limit: 100
-  order_by: due_date
 ```
 
 **Using REST API:**
@@ -273,10 +270,9 @@ Monitor overdue obligations:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_legal_task
-  query: task_type=obligation_tracking^due_date<javascript:gs.beginningOfToday()^state!=3^state!=7
+  query: task_type=obligation_tracking^due_date<javascript:gs.beginningOfToday()^state!=3^state!=7^ORDERBYdue_date
   fields: sys_id,number,short_description,due_date,assigned_to,legal_case,priority
   limit: 50
-  order_by: due_date
 ```
 
 ### Step 6: Generate Obligation Compliance Report
@@ -285,60 +281,61 @@ Document the full obligation register and compliance status.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_legal_case
   sys_id: [case_sys_id]
-  work_notes: |
-    === OBLIGATION EXTRACTION REPORT ===
-    Contract: [contract_number] - [short_description]
-    Vendor: [vendor_name]
-    Effective: [start_date] to [end_date]
-    Analyst: AI Obligation Analyst
-    Date: [current_date]
+  data:
+    work_notes: |
+      === OBLIGATION EXTRACTION REPORT ===
+      Contract: [contract_number] - [short_description]
+      Vendor: [vendor_name]
+      Effective: [start_date] to [end_date]
+      Analyst: AI Obligation Analyst
+      Date: [current_date]
 
-    OBLIGATION SUMMARY:
-    Total Obligations Extracted: [total_count]
-    - Payment: [payment_count]
-    - Deliverables: [deliverable_count]
-    - SLA Commitments: [sla_count]
-    - Compliance/Reporting: [compliance_count]
-    - Termination Conditions: [termination_count]
+      OBLIGATION SUMMARY:
+      Total Obligations Extracted: [total_count]
+      - Payment: [payment_count]
+      - Deliverables: [deliverable_count]
+      - SLA Commitments: [sla_count]
+      - Compliance/Reporting: [compliance_count]
+      - Termination Conditions: [termination_count]
 
-    PAYMENT OBLIGATIONS:
-    1. Monthly license fee: $25,000 due 1st of month (Net 30)
-    2. Annual support fee: $50,000 due January 15
-    3. Quarterly true-up: Variable, due 15th after quarter end
-    Total Annual Financial Commitment: $350,000 + overages
+      PAYMENT OBLIGATIONS:
+      1. Monthly license fee: $25,000 due 1st of month (Net 30)
+      2. Annual support fee: $50,000 due January 15
+      3. Quarterly true-up: Variable, due 15th after quarter end
+      Total Annual Financial Commitment: $350,000 + overages
 
-    DELIVERABLE OBLIGATIONS:
-    1. Monthly security report: Due 15th of each month (Vendor)
-    2. Quarterly business review: Due within 30 days of quarter end (Mutual)
-    3. Annual SOC 2 report: Due within 90 days of audit period (Vendor)
+      DELIVERABLE OBLIGATIONS:
+      1. Monthly security report: Due 15th of each month (Vendor)
+      2. Quarterly business review: Due within 30 days of quarter end (Mutual)
+      3. Annual SOC 2 report: Due within 90 days of audit period (Vendor)
 
-    SLA COMMITMENTS:
-    1. System uptime: 99.95% monthly (5% credit per 0.1% miss)
-    2. Support response: P1 within 1 hour, P2 within 4 hours
-    3. Data backup: Daily with 4-hour RPO
+      SLA COMMITMENTS:
+      1. System uptime: 99.95% monthly (5% credit per 0.1% miss)
+      2. Support response: P1 within 1 hour, P2 within 4 hours
+      3. Data backup: Daily with 4-hour RPO
 
-    KEY DEADLINES:
-    | Date | Obligation | Owner | Task # |
-    |------|-----------|-------|--------|
-    | Monthly 1st | License payment | Client | LT0012345 |
-    | Monthly 15th | Security report | Vendor | LT0012346 |
-    | Quarterly | Business review | Mutual | LT0012347 |
-    | 2026-12-01 | Renewal notice deadline | Client | LT0012348 |
+      KEY DEADLINES:
+      | Date | Obligation | Owner | Task # |
+      |------|-----------|-------|--------|
+      | Monthly 1st | License payment | Client | LT0012345 |
+      | Monthly 15th | Security report | Vendor | LT0012346 |
+      | Quarterly | Business review | Mutual | LT0012347 |
+      | 2026-12-01 | Renewal notice deadline | Client | LT0012348 |
 
-    COMPLIANCE STATUS:
-    - On Track: [on_track_count] obligations
-    - At Risk: [at_risk_count] obligations
-    - Overdue: [overdue_count] obligations
+      COMPLIANCE STATUS:
+      - On Track: [on_track_count] obligations
+      - At Risk: [at_risk_count] obligations
+      - Overdue: [overdue_count] obligations
 
-    RECOMMENDED ACTIONS:
-    1. Configure automated reminders for payment due dates
-    2. Assign SLA monitoring to service delivery team
-    3. Calendar renewal notice deadline 90 days before expiration
-    4. Schedule quarterly obligation compliance review
+      RECOMMENDED ACTIONS:
+      1. Configure automated reminders for payment due dates
+      2. Assign SLA monitoring to service delivery team
+      3. Calendar renewal notice deadline 90 days before expiration
+      4. Schedule quarterly obligation compliance review
 ```
 
 ### Step 7: Update Contract with Obligation Metadata
@@ -376,7 +373,7 @@ Content-Type: application/json
 | `SN-Get-Record` | Retrieve a specific contract record |
 | `SN-Create-Record` | Create obligation tracking tasks |
 | `SN-Update-Record` | Update contract metadata and task status |
-| `SN-Add-Work-Notes` | Document the obligation register and compliance reports |
+| `SN-Update-Record` | Document the obligation register and compliance reports |
 
 ### REST API Reference
 
@@ -450,7 +447,7 @@ Content-Type: application/json
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_legal_task
-  fields:
+  data:
     short_description: "Milestone payment - Phase 1 completion $75,000"
     description: |
       Contract: CON0046789
@@ -476,10 +473,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_legal_task
-  query: task_type=obligation_tracking^active=true^due_date<javascript:gs.beginningOfToday()^stateNOT IN3,4,7
+  query: task_type=obligation_tracking^active=true^due_date<javascript:gs.beginningOfToday()^stateNOT IN3,4,7^ORDERBYdue_date
   fields: sys_id,number,short_description,due_date,assigned_to,legal_case.short_description,priority,state
   limit: 50
-  order_by: due_date
 ```
 
 **Result:** 6 overdue obligations found:

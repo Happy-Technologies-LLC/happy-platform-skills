@@ -1,6 +1,6 @@
 ---
 name: hrsd-sentiment-analysis
-version: 1.0.3
+version: 1.0.4
 description: Analyze employee sentiment from HR cases, surveys, and interactions to track trends, identify flight risk indicators, and flag cases needing manager attention
 author: Happy Technologies LLC
 tags: [hrsd, sentiment, analysis, employee-experience, flight-risk, surveys, trends]
@@ -10,7 +10,6 @@ tools:
     - SN-Query-Table
     - SN-Natural-Language-Search
     - SN-Get-Record
-    - SN-Add-Work-Notes
     - SN-Update-Record
   rest:
     - /api/now/table/sn_hr_core_case
@@ -267,11 +266,12 @@ If sentiment analysis reveals risk, add a work note and flag for review.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_hr_core_case
   sys_id: [latest_case_sys_id]
-  work_notes: "SENTIMENT ALERT: Employee shows declining sentiment trend (score 42/100, down from 68). Flight risk indicators detected: increasing case volume, declining survey scores, no recent career advancement. Recommend manager outreach and career development discussion."
+  data:
+    work_notes: "SENTIMENT ALERT: Employee shows declining sentiment trend (score 42/100, down from 68). Flight risk indicators detected: increasing case volume, declining survey scores, no recent career advancement. Recommend manager outreach and career development discussion."
 ```
 
 ## Tool Usage
@@ -283,7 +283,7 @@ Parameters:
 | `SN-Query-Table` | Query cases, profiles, surveys, interactions, journal entries |
 | `SN-Natural-Language-Search` | Natural language search for cases with specific sentiment keywords |
 | `SN-Get-Record` | Retrieve detailed single records for deep-dive analysis |
-| `SN-Add-Work-Notes` | Document sentiment findings on case records |
+| `SN-Update-Record` | Document sentiment findings on case records |
 | `SN-Update-Record` | Update profile risk indicators or sentiment scores |
 
 ### REST API Reference

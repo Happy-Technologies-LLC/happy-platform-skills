@@ -1,6 +1,6 @@
 ---
 name: itsm-suggested-steps
-version: 1.0.4
+version: 1.0.5
 description: Generate suggested resolution steps for incidents based on category, symptoms, historical similar tickets, and knowledge base articles
 author: Happy Technologies LLC
 tags: [itsm, incident, resolution, suggested-steps, knowledge-base, similar-tickets, troubleshooting]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/incident
@@ -111,7 +110,7 @@ Query resolved incidents with similar descriptions for proven resolution paths.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: state=6^category=[category]^short_descriptionLIKE[primary_keyword]^resolved_atONLast 180 days@javascript:gs.daysAgoStart(180)@javascript:gs.daysAgoEnd(0)
+  query: state=6^category=[category]^short_descriptionLIKE[primary_keyword]^resolved_at>=javascript:gs.daysAgoStart(180)
   fields: sys_id,number,short_description,close_notes,close_code,resolution_code,resolved_by,category,subcategory,assignment_group
   limit: 15
 ```
@@ -132,7 +131,7 @@ Determine if a recent change or known problem is causing or related to the incid
 Tool: SN-Query-Table
 Parameters:
   table_name: change_request
-  query: cmdb_ci=[incident_cmdb_ci]^stateINimplemented,review^end_dateONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: cmdb_ci=[incident_cmdb_ci]^stateINimplemented,review^end_date>=javascript:gs.daysAgoStart(7)
   fields: sys_id,number,short_description,state,end_date,type,risk
   limit: 5
 ```
@@ -230,10 +229,12 @@ Write the suggested steps as a work note on the incident.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: "[generated resolution plan from Step 6]"
+  data:
+    work_notes: "[generated resolution plan from Step 6]"
 ```
 
 **Using REST API:**
@@ -273,7 +274,7 @@ Track metrics:
 | `SN-Natural-Language-Search` | Natural language search for KB articles and incidents | Symptom-based discovery |
 | `SN-Query-Table` | Structured queries for incidents, KB, changes, problems | Core data gathering |
 | `SN-Update-Record` | Update incident with resolution steps | Applying suggestions |
-| `SN-Add-Work-Notes` | Post resolution plan as work notes | Agent guidance |
+| `SN-Update-Record` | Post resolution plan as work notes | Agent guidance |
 | `SN-Get-Table-Schema` | Explore table fields and relationships | Setup and discovery |
 
 ## Best Practices

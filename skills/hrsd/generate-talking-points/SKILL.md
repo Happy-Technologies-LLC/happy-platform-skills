@@ -1,6 +1,6 @@
 ---
 name: generate-talking-points
-version: 1.0.3
+version: 1.0.4
 description: Generate manager talking points for employee reviews, 1:1 meetings, and performance discussions based on talent profiles, goals, feedback, and performance metrics
 author: Happy Technologies LLC
 tags: [hrsd, talent, performance, talking-points, review, goals, feedback, manager, one-on-one]
@@ -301,7 +301,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_hr_talent_goal
-  query: user=[employee_sys_id]^active=true^due_dateONThis year@javascript:gs.beginningOfThisYear()@javascript:gs.endOfThisYear()
+  query: user=[employee_sys_id]^active=true^due_date>=javascript:gs.beginningOfThisYear()^due_date<=javascript:gs.endOfThisYear()
   fields: short_description,status,percent_complete,weight,metric_value,metric_target
   limit: 15
 ```

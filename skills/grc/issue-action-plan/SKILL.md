@@ -1,6 +1,6 @@
 ---
 name: issue-action-plan
-version: 1.0.3
+version: 1.0.4
 description: Generate comprehensive action plans for GRC issues including remediation steps, responsible parties, timelines, and success criteria prioritized by risk rating and compliance impact
 author: Happy Technologies LLC
 tags: [grc, issue, action-plan, remediation, compliance, risk, governance]
@@ -259,7 +259,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_compliance_task
-  fields:
+  data:
     short_description: "Remediate control gap identified in ISSUE0001234"
     description: "Implement corrective action for control failure. Review control design and operating effectiveness. Document remediation evidence."
     assigned_to: [responsible_user_sys_id]
@@ -292,7 +292,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_grc_issue
   sys_id: [issue_sys_id]
-  fields:
+  data:
     work_notes: |
       === ACTION PLAN GENERATED ===
       Composite Risk Score: 85/100

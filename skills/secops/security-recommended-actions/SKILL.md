@@ -1,6 +1,6 @@
 ---
 name: security-recommended-actions
-version: 1.0.4
+version: 1.0.5
 description: Generate recommended actions for security incidents based on threat type, severity, affected assets, and playbook alignment. Include containment, eradication, and recovery steps
 author: Happy Technologies LLC
 tags: [secops, security, incident-response, recommended-actions, containment, eradication, recovery, playbook]
@@ -10,7 +10,7 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
     - SN-Discover-Table-Schema
   rest:
     - /api/now/table/sn_si_incident
@@ -314,31 +314,32 @@ Parameters:
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_si_incident
   sys_id: [INCIDENT_SYS_ID]
-  work_notes: |
-    === RECOMMENDED RESPONSE ACTIONS ===
-    Generated: 2026-03-19 | Category: Ransomware | Severity: Critical
+  data:
+    work_notes: |
+      === RECOMMENDED RESPONSE ACTIONS ===
+      Generated: 2026-03-19 | Category: Ransomware | Severity: Critical
 
-    PHASE 1 - CONTAINMENT (Immediate):
-    [ ] Document findings and preserve volatile evidence (SOC Analyst, Immediate)
-    [ ] Isolate affected hosts from network (Network Ops, < 30 min)
-    [ ] Block C2 IPs/domains at perimeter (SOC Analyst, < 1 hour)
+      PHASE 1 - CONTAINMENT (Immediate):
+      [ ] Document findings and preserve volatile evidence (SOC Analyst, Immediate)
+      [ ] Isolate affected hosts from network (Network Ops, < 30 min)
+      [ ] Block C2 IPs/domains at perimeter (SOC Analyst, < 1 hour)
 
-    PHASE 2 - ERADICATION (24-72 hours):
-    [ ] Remove malware and persistence mechanisms (DFIR Team, < 24 hours)
-    [ ] Patch exploited vulnerabilities (Vuln Mgmt, < 72 hours)
+      PHASE 2 - ERADICATION (24-72 hours):
+      [ ] Remove malware and persistence mechanisms (DFIR Team, < 24 hours)
+      [ ] Patch exploited vulnerabilities (Vuln Mgmt, < 72 hours)
 
-    PHASE 3 - RECOVERY (48-72 hours):
-    [ ] Rebuild affected systems from known-good baseline (IT Ops, 24-48 hours)
-    [ ] Validate system integrity (IT Ops, 48-72 hours)
-    [ ] Enhance monitoring for 30 days (SOC Analyst, Ongoing)
+      PHASE 3 - RECOVERY (48-72 hours):
+      [ ] Rebuild affected systems from known-good baseline (IT Ops, 24-48 hours)
+      [ ] Validate system integrity (IT Ops, 48-72 hours)
+      [ ] Enhance monitoring for 30 days (SOC Analyst, Ongoing)
 
-    PHASE 4 - POST-INCIDENT (2-4 weeks):
-    [ ] Conduct lessons learned review (SOC Manager, < 2 weeks)
-    [ ] Update playbooks and detection rules (Detection Engineering, < 30 days)
+      PHASE 4 - POST-INCIDENT (2-4 weeks):
+      [ ] Conduct lessons learned review (SOC Manager, < 2 weeks)
+      [ ] Update playbooks and detection rules (Detection Engineering, < 30 days)
 ```
 
 ## Tool Usage
@@ -350,7 +351,7 @@ Parameters:
 | Query IOCs | SN-Query-Table | GET /api/now/table/sn_ti_observable |
 | Query Vulnerabilities | SN-Query-Table | GET /api/now/table/sn_vul_vulnerable_item |
 | Generate Actions | SN-Execute-Background-Script | POST /sys.scripts.do |
-| Post Actions | SN-Add-Work-Notes | PATCH /api/now/table/sn_si_incident/{sys_id} |
+| Post Actions | SN-Update-Record | PATCH /api/now/table/sn_si_incident/{sys_id} |
 
 ## Best Practices
 

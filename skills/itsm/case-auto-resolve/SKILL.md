@@ -1,6 +1,6 @@
 ---
 name: case-auto-resolve
-version: 1.0.2
+version: 1.0.3
 description: Auto-resolve common cases and incidents using pattern matching, knowledge base lookups, and historical resolution data to enable zero-touch service desk operations
 author: Happy Technologies LLC
 tags: [itsm, incident, case, auto-resolve, zero-touch, automation, pattern-matching, knowledge-base]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/incident
@@ -85,7 +84,7 @@ Define resolution patterns for common incident types:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: state=6^resolved_atONLast 90 days@javascript:gs.daysAgoStart(90)@javascript:gs.daysAgoEnd(0)^short_descriptionLIKEpassword reset
+  query: state=6^resolved_at>=javascript:gs.daysAgoStart(90)^short_descriptionLIKEpassword reset
   fields: sys_id,number,short_description,close_code,close_notes,resolution_code
   limit: 20
 ```
@@ -157,25 +156,27 @@ Content-Type: application/json
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === AUTO-RESOLUTION ANALYSIS ===
-    Pattern: PWD-001 (Password Reset)
-    Confidence Score: 0.93 / 1.00
+  data:
+    work_notes: |
+      === AUTO-RESOLUTION ANALYSIS ===
+      Pattern: PWD-001 (Password Reset)
+      Confidence Score: 0.93 / 1.00
 
-    Matching Factors:
-    - Keywords matched: "password", "reset", "locked" (score: 0.38/0.40)
-    - KB article: KB0012345 - Password Reset Procedure (score: 0.28/0.30)
-    - Historical success: 94% of 127 similar incidents resolved successfully (score: 0.27/0.30)
+      Matching Factors:
+      - Keywords matched: "password", "reset", "locked" (score: 0.38/0.40)
+      - KB article: KB0012345 - Password Reset Procedure (score: 0.28/0.30)
+      - Historical success: 94% of 127 similar incidents resolved successfully (score: 0.27/0.30)
 
-    Resolution Applied:
-    - Self-service password reset link sent to user email
-    - KB article KB0012345 attached to incident
-    - User notified via email with resolution steps
+      Resolution Applied:
+      - Self-service password reset link sent to user email
+      - KB article KB0012345 attached to incident
+      - User notified via email with resolution steps
 
-    Escalation: Not required (confidence above threshold 0.90)
+      Escalation: Not required (confidence above threshold 0.90)
 ```
 
 ### Step 7: Handle Low-Confidence Cases
@@ -202,7 +203,7 @@ Query resolved incidents to track success rates:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: close_notesLIKEAuto-resolved^resolved_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: close_notesLIKEAuto-resolved^resolved_at>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,category,close_code,state,reopened
   limit: 200
 ```
@@ -220,7 +221,7 @@ Track these KPIs:
 | `SN-Natural-Language-Search` | Find candidate incidents using natural language | Initial ticket discovery |
 | `SN-Query-Table` | Structured queries for KB articles and history | Pattern matching and validation |
 | `SN-Update-Record` | Apply resolution to incidents | Auto-resolve or escalate |
-| `SN-Add-Work-Notes` | Document auto-resolution reasoning | Audit trail and transparency |
+| `SN-Update-Record` | Document auto-resolution reasoning | Audit trail and transparency |
 | `SN-Get-Table-Schema` | Discover available fields on tables | Setup and configuration |
 
 ## Best Practices
