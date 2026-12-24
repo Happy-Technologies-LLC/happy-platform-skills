@@ -16,19 +16,19 @@ describe('published dependency safety', () => {
   });
 });
 
-describe('2.6.0 package metadata', () => {
+describe('2.6.1 package metadata', () => {
   test('ships the canonical root skill with synchronized release metadata', async () => {
     const rootSkill = await readFile(new URL('../SKILL.md', import.meta.url), 'utf8');
     const changelog = await readFile(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
 
-    expect(packageJson.version).toBe('2.6.0');
+    expect(packageJson.version).toBe('2.6.1');
     expect(packageJson.files).toContain('SKILL.md');
     expect(packageJson.files).toContain('CHANGELOG.md');
-    expect(rootSkill).toMatch(/^version: 2\.6\.0$/m);
+    expect(rootSkill).toMatch(/^version: 2\.6\.1$/m);
     expect(rootSkill).toMatch(/184 skills across 23 categories/);
     expect(rootSkill).toMatch(/exactly 64 live MCP tools/);
     expect(rootSkill).toMatch(/six docs-only tools/);
-    expect(changelog).toMatch(/^## 2\.6\.0 - 2026-12-24$/m);
-    expect(changelog).not.toMatch(/^## 2\.6\.0 - Unreleased$/m);
+    expect(changelog).toMatch(/^## 2\.6\.1 - 2026-12-24$/m);
+    expect(changelog).not.toMatch(/^## 2\.6\.1 - Unreleased$/m);
   });
 });
