@@ -2,6 +2,14 @@
 
 All notable changes to Happy Platform Skills are documented here.
 
+## 2.6.1 - 2026-12-24
+
+### Fixed
+
+- `change-management`: describe `SN-Approve-Change` as it works from Happy
+  Platform MCP 7.4.0, where it approves your own requested approval, and as it
+  works in earlier 7.x versions.
+
 ## 2.6.0 - 2026-12-24
 
 ### Added

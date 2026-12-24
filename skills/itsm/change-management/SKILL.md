@@ -1,6 +1,6 @@
 ---
 name: change-management
-version: 1.0.2
+version: 1.0.3
 description: "Use when raising, scheduling, approving, implementing or reviewing a change request: RFC creation, CAB preparation, approvals, implementation and PIR."
 author: Happy Technologies LLC
 tags: [itsm, change, rfc, cab, approval, implementation, pir, itil]
@@ -559,9 +559,11 @@ Parameters:
 
 A rejection sets the change's `approval` to `rejected` and returns it to New.
 
-**`SN-Approve-Change`** (`change_number`, `approval_comments`) only sets the change request's `approval` field to
-`approved`, plus `comments` when `approval_comments` is given. It does not update any approver record or move the
-state, and it cannot reject (other parameters are ignored). Do not use it in place of the approval records above.
+**`SN-Approve-Change`** (`change_number`, `approval_comments`): from server 7.4.0 it approves your own requested
+approval, or one delegated to you, and reports an error when you have none. ServiceNow's approval rules may then
+update other approvers' records, for example to Not Required. Earlier 7.x versions only set the change request's
+`approval` field, so use the approval records above there. It cannot reject in any version (other parameters are
+ignored).
 
 #### Step 4.3: Confirm the Change is Scheduled
 
@@ -872,7 +874,7 @@ Parameters:
 | `SN-Update-Record` | Update change status, plans, work notes, approval records | 2-6 |
 | `SN-Add-Change-Comment` | Stakeholder communication | 3, 5 |
 | `SN-Assign-Change` | Assign to teams/individuals | 1, 5 |
-| `SN-Approve-Change` | Set the change's `approval` field to approved (see Step 4.2) | 4 |
+| `SN-Approve-Change` | Approve your own requested approval, server 7.4.0 and later (see Step 4.2) | 4 |
 | `SN-Query-Table` | Query approvals, tasks | All |
 
 ### REST API Endpoints
