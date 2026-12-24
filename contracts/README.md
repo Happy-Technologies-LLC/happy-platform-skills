@@ -1,8 +1,10 @@
 # MCP tool contract
 
 `happy-platform-mcp-7.3.1.json` is the packaged compatibility contract for
-`happy-platform-mcp` 7.3.1: the `tools/list` names in normal mode and in
-docs-only mode. It does not create a runtime or peer dependency.
+`happy-platform-mcp` 7.3.1, taken from `tools/list`: each tool's argument names
+and required arguments in normal mode, and the tool names in docs-only mode.
+`npm run validate` checks `Tool:` blocks and inline `SN-*(...)` calls against
+it. It does not create a runtime or peer dependency.
 
 From this repository, refresh and verify it with:
 

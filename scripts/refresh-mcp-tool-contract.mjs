@@ -8,17 +8,31 @@ import { MCP_PACKAGE, MCP_VERSION, option, withServer } from './mcp-server-clien
 const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 async function listTools(request) {
-  const names = [];
+  const tools = [];
   let cursor;
   do {
     const page = await request('tools/list', cursor ? { cursor } : {});
-    names.push(...page.tools.map(tool => tool.name));
+    tools.push(...page.tools);
     cursor = page.nextCursor;
   } while (cursor);
 
-  const tools = [...new Set(names)].sort();
-  if (tools.length !== names.length) throw new Error('MCP server lists duplicate tool names');
+  tools.sort((left, right) => (left.name < right.name ? -1 : 1));
+  if (new Set(tools.map(tool => tool.name)).size !== tools.length) {
+    throw new Error('MCP server lists duplicate tool names');
+  }
   return tools;
+}
+
+/** Argument names a tool accepts, and those every call must pass (in every `oneOf` form). */
+function toolArguments({ inputSchema }) {
+  const forms = inputSchema.oneOf ?? [];
+  const properties = [inputSchema, ...forms].flatMap(schema => Object.keys(schema.properties ?? {}));
+  const [first, ...rest] = forms.map(form => form.required ?? []);
+  const formRequired = (first ?? []).filter(name => rest.every(names => names.includes(name)));
+  return {
+    properties: [...new Set(properties)].sort(),
+    required: [...new Set([...(inputSchema.required ?? []), ...formRequired])].sort()
+  };
 }
 
 export async function buildContract({ server, version }) {
@@ -37,15 +51,17 @@ export async function buildContract({ server, version }) {
     const docsOnly = await start({ args: ['--docs-only'] });
 
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       package: MCP_PACKAGE,
       version,
       source: {
         repository: 'Happy-Technologies-LLC/happy-platform-mcp',
         method: 'tools/list'
       },
-      tools: await listTools(normal.request),
-      docsOnlyTools: await listTools(docsOnly.request)
+      tools: Object.fromEntries(
+        (await listTools(normal.request)).map(tool => [tool.name, toolArguments(tool)])
+      ),
+      docsOnlyTools: (await listTools(docsOnly.request)).map(tool => tool.name)
     };
   });
 }
@@ -73,6 +89,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
   } else {
     await writeFile(outputPath, expected);
-    console.log(`Wrote ${contract.tools.length} tools to ${outputPath}`);
+    console.log(`Wrote ${Object.keys(contract.tools).length} tools to ${outputPath}`);
   }
 }

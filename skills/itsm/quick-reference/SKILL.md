@@ -303,8 +303,8 @@ Parameters:
 | `SN-Get-Incident` | Get single incident | `sys_id` |
 | `SN-Create-Incident` | Create incident | `short_description` |
 | `SN-Update-Record` | Update incident | `table_name`, `sys_id`, `data` |
-| `SN-Close-Incident` | Close incident | `sys_id`, `resolution_code` |
-| `SN-Assign-Incident` | Assign incident | `sys_id` |
+| `SN-Close-Incident` | Close incident | `incident_number`, `close_notes` |
+| `SN-Assign-Incident` | Assign incident | `incident_number`, `assigned_to` |
 | `SN-Add-Work-Notes` | Add work notes to an incident | `incident_number`, `work_notes` |
 | `SN-Natural-Language-Search` | NL search | `table`, `query` |
 

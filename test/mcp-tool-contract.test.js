@@ -93,7 +93,7 @@ function naturalLanguageSearchSchemaErrors(path, markdown) {
   return errors;
 }
 
-function skill({ tools = ['SN-Query-Table'], body = 'Tool: SN-Query-Table' } = {}) {
+function skill({ tools = ['SN-Query-Table'], body = 'Tool: SN-Query-Table\nParameters:\n  table_name: incident' } = {}) {
   const serializedTools = tools.map(tool => tool === null ? 'null' : String(tool)).join(', ');
   return `---
 name: contract-fixture
@@ -121,15 +121,17 @@ This procedure contains enough detail to satisfy the fixture validator.
 
 describe('Happy Platform MCP 7.3.1 tool contract', () => {
   test('contains exactly 64 unique tools and source metadata', () => {
-    expect(contract.schemaVersion).toBe(2);
+    expect(contract.schemaVersion).toBe(3);
     expect(contract.package).toBe('happy-platform-mcp');
     expect(contract.version).toBe('7.3.1');
     expect(contract.source).toEqual({
       repository: 'Happy-Technologies-LLC/happy-platform-mcp',
       method: 'tools/list'
     });
-    expect(contract.tools).toHaveLength(64);
-    expect(new Set(contract.tools).size).toBe(64);
+    const names = Object.keys(contract.tools);
+    expect(names).toHaveLength(64);
+    expect(contract.tools['SN-Query-Table'].properties).toContain('table_name');
+    expect(contract.tools['SN-Query-Table'].required).toEqual(['table_name']);
     expect(contract.docsOnlyTools).toEqual([
       'SN-Docs-Families',
       'SN-Docs-Get',
@@ -138,7 +140,7 @@ describe('Happy Platform MCP 7.3.1 tool contract', () => {
       'SN-Docs-Sync',
       'SN-Register-Instance'
     ]);
-    expect(contract.tools).toEqual(expect.arrayContaining(contract.docsOnlyTools));
+    expect(names).toEqual(expect.arrayContaining(contract.docsOnlyTools));
   });
 
   test('rejects an unsupported frontmatter MCP tool with path and name', () => {
@@ -165,11 +167,26 @@ describe('Happy Platform MCP 7.3.1 tool contract', () => {
       tools: ['SN-Get-Record', 'SN-Natural-Language-Search', 'SN-Docs-Search'],
       body: [
         'Tool: SN-Get-Record',
+        'Parameters:',
+        '  table_name: incident',
+        '  # a nested value is not a tool argument',
+        '  sys_id: <sys_id>',
         'SN-Natural-Language-Search({ table: "incident", query: "active incidents" })',
-        'Tool: SN-Docs-Search'
+        'SN-Update-Record(table_name: incident, sys_id: X, data: {state: 2, impact: 1})',
+        'Tool: SN-Docs-Status'
       ].join('\n')
     }), 'fixtures/supported');
     expect(result.errors).toEqual([]);
+  });
+
+  test.each([
+    ['a Tool block', 'Tool: SN-Query-Table\nParameters:\n  tabel_name: incident'],
+    ['an inline call', 'SN-Query-Table(tabel_name: incident, query: active=true)']
+  ])('rejects a wrong or missing argument in %s', (_label, body) => {
+    const result = new SkillValidator().validate(skill({ body }), 'fixtures/wrong-argument');
+    expect(result.valid).toBe(false);
+    expect(result.errors.join('\n')).toMatch(/Unsupported argument for SN-Query-Table: tabel_name/);
+    expect(result.errors.join('\n')).toMatch(/Missing required argument for SN-Query-Table: table_name/);
   });
 
   test.each([
@@ -240,7 +257,7 @@ Parameters:
       'docs/SKILL_SPEC.md'
     ]));
     const contractErrors = results.flatMap(result => result.errors
-      .filter(error => /unsupported (?:MCP )?tool/i.test(error))
+      .filter(error => /unsupported (?:MCP )?tool|argument for SN-/i.test(error))
       .map(error => `${result.path}: ${error}`));
     expect(contractErrors).toEqual([]);
   });
@@ -260,7 +277,8 @@ Parameters:
       await writeFile(server, fakeMcpServer('7.3.1'));
       expect(run('--output', output).status).toBe(0);
       const generated = JSON.parse(await readFile(output, 'utf8'));
-      expect(generated.tools).toEqual(['SN-Alpha', 'SN-Docs-One', 'SN-Zeta']);
+      expect(Object.keys(generated.tools)).toEqual(['SN-Alpha', 'SN-Docs-One', 'SN-Zeta']);
+      expect(generated.tools['SN-Alpha']).toEqual({ properties: [], required: [] });
       expect(generated.docsOnlyTools).toEqual(['SN-Docs-One']);
 
       expect(run('--output', output, '--check').status).toBe(0);

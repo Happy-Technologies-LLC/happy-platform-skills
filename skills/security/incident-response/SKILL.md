@@ -58,7 +58,7 @@ This skill covers security incident handling in ServiceNow:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sys_user^fieldname=failed_attempts^newvalueGT5^sys_created_onONLast 24 hours
+  query: tablename=sys_user^fieldname=failed_attempts^newvalueGT5^sys_created_on>=javascript:gs.hoursAgoStart(24)
   fields: documentkey,user,newvalue,sys_created_on
   limit: 100
 ```
@@ -68,7 +68,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: sys_created_onONLast hour^userLIKEadmin
+  query: sys_created_on>=javascript:gs.hoursAgoStart(1)^userLIKEadmin
   fields: tablename,fieldname,oldvalue,newvalue,user,sys_created_on
   limit: 50
 ```
@@ -167,7 +167,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: user=[compromised_user_id]^sys_created_onONLast 7 days
+  query: user=[compromised_user_id]^sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: tablename,fieldname,oldvalue,newvalue,sys_created_on
   limit: 500
 ```
@@ -177,7 +177,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: syslog
-  query: sys_created_onONLast 24 hours^messageLIKElogin
+  query: sys_created_on>=javascript:gs.hoursAgoStart(24)^messageLIKElogin
   fields: level,message,source,sys_created_on
   limit: 200
 ```

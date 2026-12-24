@@ -721,7 +721,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_email
-  query: type=send-ready^ORtype=sent^ORtype=send-error^sys_created_on>=javascript:gs.beginningOfToday()^ORDERBYsys_created_on^ORDERBYDESCtrue
+  query: type=send-ready^ORtype=sent^ORtype=send-error^sys_created_on>=javascript:gs.beginningOfToday()^ORDERBYDESCsys_created_on
   fields: sys_id,type,recipients,subject,sys_created_on,error,mailbox
   limit: 50
 ```

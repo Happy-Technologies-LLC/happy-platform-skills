@@ -1,77 +1,761 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "package": "happy-platform-mcp",
   "version": "7.3.1",
   "source": {
     "repository": "Happy-Technologies-LLC/happy-platform-mcp",
     "method": "tools/list"
   },
-  "tools": [
-    "SN-Add-Change-Comment",
-    "SN-Add-Comment",
-    "SN-Add-Problem-Comment",
-    "SN-Add-Work-Notes",
-    "SN-Aggregate",
-    "SN-Approve-Change",
-    "SN-Assign-Change",
-    "SN-Assign-Incident",
-    "SN-Batch-Create",
-    "SN-Batch-Update",
-    "SN-Bulk-Delete",
-    "SN-Bulk-Update",
-    "SN-Catalog-Get-Categories",
-    "SN-Catalog-Get-Item",
-    "SN-Catalog-Search-Items",
-    "SN-Catalog-Submit",
-    "SN-Clone-Update-Set",
-    "SN-Close-Incident",
-    "SN-Close-Problem",
-    "SN-Create-Activity",
-    "SN-Create-Fix-Script",
-    "SN-Create-Incident",
-    "SN-Create-Record",
-    "SN-Create-Transition",
-    "SN-Create-Workflow",
-    "SN-Discover-Table-Schema",
-    "SN-Docs-Families",
-    "SN-Docs-Get",
-    "SN-Docs-Search",
-    "SN-Docs-Status",
-    "SN-Docs-Sync",
-    "SN-Execute-Background-Script",
-    "SN-Explain-Field",
-    "SN-Get-ATF-Results",
-    "SN-Get-ATF-Test-Logs",
-    "SN-Get-CICD-Progress",
-    "SN-Get-Current-Instance",
-    "SN-Get-Current-Update-Set",
-    "SN-Get-Incident",
-    "SN-Get-Record",
-    "SN-Get-Table-Schema",
-    "SN-Inspect-Update-Set",
-    "SN-List-Available-Tables",
-    "SN-List-ChangeRequests",
-    "SN-List-CmdbCis",
-    "SN-List-Incidents",
-    "SN-List-Problems",
-    "SN-List-SysUserGroups",
-    "SN-List-SysUsers",
-    "SN-List-Update-Sets",
-    "SN-Move-Records-To-Update-Set",
-    "SN-Natural-Language-Search",
-    "SN-Publish-Workflow",
-    "SN-Query-Table",
-    "SN-Register-Instance",
-    "SN-Resolve-Incident",
-    "SN-Run-ATF-Suite",
-    "SN-Run-ATF-Test",
-    "SN-Set-Current-Application",
-    "SN-Set-Instance",
-    "SN-Set-Update-Set",
-    "SN-Update-Record",
-    "SN-Upsert-Records",
-    "SN-Validate-Configuration"
-  ],
+  "tools": {
+    "SN-Add-Change-Comment": {
+      "properties": [
+        "change_number",
+        "comment",
+        "instance"
+      ],
+      "required": [
+        "change_number",
+        "comment"
+      ]
+    },
+    "SN-Add-Comment": {
+      "properties": [
+        "comment",
+        "incident_number",
+        "instance"
+      ],
+      "required": [
+        "comment",
+        "incident_number"
+      ]
+    },
+    "SN-Add-Problem-Comment": {
+      "properties": [
+        "comment",
+        "instance",
+        "problem_number"
+      ],
+      "required": [
+        "comment",
+        "problem_number"
+      ]
+    },
+    "SN-Add-Work-Notes": {
+      "properties": [
+        "incident_number",
+        "instance",
+        "work_notes"
+      ],
+      "required": [
+        "incident_number",
+        "work_notes"
+      ]
+    },
+    "SN-Aggregate": {
+      "properties": [
+        "avg_fields",
+        "count",
+        "display_value",
+        "group_by",
+        "having",
+        "instance",
+        "max_fields",
+        "min_fields",
+        "order_by",
+        "query",
+        "sum_fields",
+        "table_name"
+      ],
+      "required": [
+        "table_name"
+      ]
+    },
+    "SN-Approve-Change": {
+      "properties": [
+        "approval_comments",
+        "change_number",
+        "instance"
+      ],
+      "required": [
+        "change_number"
+      ]
+    },
+    "SN-Assign-Change": {
+      "properties": [
+        "assigned_to",
+        "assignment_group",
+        "change_number",
+        "instance"
+      ],
+      "required": [
+        "assigned_to",
+        "change_number"
+      ]
+    },
+    "SN-Assign-Incident": {
+      "properties": [
+        "assigned_to",
+        "assignment_group",
+        "incident_number",
+        "instance"
+      ],
+      "required": [
+        "assigned_to",
+        "incident_number"
+      ]
+    },
+    "SN-Batch-Create": {
+      "properties": [
+        "instance",
+        "operations",
+        "progress",
+        "transaction"
+      ],
+      "required": [
+        "operations"
+      ]
+    },
+    "SN-Batch-Update": {
+      "properties": [
+        "instance",
+        "progress",
+        "stop_on_error",
+        "updates"
+      ],
+      "required": [
+        "updates"
+      ]
+    },
+    "SN-Bulk-Delete": {
+      "properties": [
+        "dry_run",
+        "expected_count",
+        "instance",
+        "progress",
+        "query",
+        "stop_on_error",
+        "table"
+      ],
+      "required": [
+        "query",
+        "table"
+      ]
+    },
+    "SN-Bulk-Update": {
+      "properties": [
+        "data",
+        "dry_run",
+        "expected_count",
+        "instance",
+        "progress",
+        "query",
+        "stop_on_error",
+        "table"
+      ],
+      "required": [
+        "data",
+        "query",
+        "table"
+      ]
+    },
+    "SN-Catalog-Get-Categories": {
+      "properties": [
+        "instance",
+        "limit",
+        "query"
+      ],
+      "required": []
+    },
+    "SN-Catalog-Get-Item": {
+      "properties": [
+        "instance",
+        "sys_id"
+      ],
+      "required": [
+        "sys_id"
+      ]
+    },
+    "SN-Catalog-Search-Items": {
+      "properties": [
+        "active",
+        "category",
+        "include_producers",
+        "instance",
+        "keyword",
+        "limit"
+      ],
+      "required": []
+    },
+    "SN-Catalog-Submit": {
+      "properties": [
+        "instance",
+        "quantity",
+        "requested_for",
+        "sys_id",
+        "variables"
+      ],
+      "required": [
+        "sys_id",
+        "variables"
+      ]
+    },
+    "SN-Clone-Update-Set": {
+      "properties": [
+        "instance",
+        "new_name",
+        "progress",
+        "source_update_set_id"
+      ],
+      "required": [
+        "new_name",
+        "source_update_set_id"
+      ]
+    },
+    "SN-Close-Incident": {
+      "properties": [
+        "close_code",
+        "close_notes",
+        "incident_number",
+        "instance"
+      ],
+      "required": [
+        "close_notes",
+        "incident_number"
+      ]
+    },
+    "SN-Close-Problem": {
+      "properties": [
+        "instance",
+        "problem_number",
+        "resolution_code",
+        "resolution_notes"
+      ],
+      "required": [
+        "problem_number",
+        "resolution_notes"
+      ]
+    },
+    "SN-Create-Activity": {
+      "properties": [
+        "activity_definition_sys_id",
+        "instance",
+        "name",
+        "script",
+        "workflow_version_sys_id",
+        "x",
+        "y"
+      ],
+      "required": [
+        "name",
+        "workflow_version_sys_id"
+      ]
+    },
+    "SN-Create-Fix-Script": {
+      "properties": [
+        "auto_delete",
+        "description",
+        "instance",
+        "script_content",
+        "script_name"
+      ],
+      "required": [
+        "script_content",
+        "script_name"
+      ]
+    },
+    "SN-Create-Incident": {
+      "properties": [
+        "assigned_to",
+        "assignment_group",
+        "caller_id",
+        "category",
+        "description",
+        "impact",
+        "instance",
+        "priority",
+        "short_description",
+        "state",
+        "subcategory",
+        "sys_created_by",
+        "sys_created_on",
+        "sys_updated_by",
+        "sys_updated_on",
+        "urgency",
+        "work_notes"
+      ],
+      "required": [
+        "short_description"
+      ]
+    },
+    "SN-Create-Record": {
+      "properties": [
+        "data",
+        "instance",
+        "table_name"
+      ],
+      "required": [
+        "data",
+        "table_name"
+      ]
+    },
+    "SN-Create-Transition": {
+      "properties": [
+        "condition_script",
+        "from_activity_sys_id",
+        "instance",
+        "order",
+        "to_activity_sys_id"
+      ],
+      "required": [
+        "from_activity_sys_id",
+        "to_activity_sys_id"
+      ]
+    },
+    "SN-Create-Workflow": {
+      "properties": [
+        "activities",
+        "condition",
+        "description",
+        "instance",
+        "name",
+        "progress",
+        "publish",
+        "table",
+        "transitions"
+      ],
+      "required": [
+        "activities",
+        "name",
+        "table"
+      ]
+    },
+    "SN-Discover-Table-Schema": {
+      "properties": [
+        "include_business_rules",
+        "include_choice_tables",
+        "include_field_constraints",
+        "include_relationships",
+        "include_type_codes",
+        "include_ui_policies",
+        "instance",
+        "table_name"
+      ],
+      "required": [
+        "table_name"
+      ]
+    },
+    "SN-Docs-Families": {
+      "properties": [],
+      "required": []
+    },
+    "SN-Docs-Get": {
+      "properties": [
+        "family",
+        "path"
+      ],
+      "required": [
+        "path"
+      ]
+    },
+    "SN-Docs-Search": {
+      "properties": [
+        "family",
+        "limit",
+        "query"
+      ],
+      "required": [
+        "query"
+      ]
+    },
+    "SN-Docs-Status": {
+      "properties": [],
+      "required": []
+    },
+    "SN-Docs-Sync": {
+      "properties": [
+        "branch",
+        "family"
+      ],
+      "required": []
+    },
+    "SN-Execute-Background-Script": {
+      "properties": [
+        "allow_trigger_fallback",
+        "description",
+        "instance",
+        "record_for_rollback",
+        "scope",
+        "script",
+        "wait"
+      ],
+      "required": [
+        "script"
+      ]
+    },
+    "SN-Explain-Field": {
+      "properties": [
+        "field",
+        "include_examples",
+        "instance",
+        "table"
+      ],
+      "required": [
+        "field",
+        "table"
+      ]
+    },
+    "SN-Get-ATF-Results": {
+      "properties": [
+        "instance",
+        "result_id",
+        "result_type"
+      ],
+      "required": [
+        "result_id",
+        "result_type"
+      ]
+    },
+    "SN-Get-ATF-Test-Logs": {
+      "properties": [
+        "instance",
+        "limit",
+        "pattern",
+        "result_id"
+      ],
+      "required": [
+        "result_id"
+      ]
+    },
+    "SN-Get-CICD-Progress": {
+      "properties": [
+        "instance",
+        "poll_interval_seconds",
+        "progress_id",
+        "timeout_seconds",
+        "wait"
+      ],
+      "required": [
+        "progress_id"
+      ]
+    },
+    "SN-Get-Current-Instance": {
+      "properties": [],
+      "required": []
+    },
+    "SN-Get-Current-Update-Set": {
+      "properties": [
+        "instance"
+      ],
+      "required": []
+    },
+    "SN-Get-Incident": {
+      "properties": [
+        "instance",
+        "sys_id"
+      ],
+      "required": [
+        "sys_id"
+      ]
+    },
+    "SN-Get-Record": {
+      "properties": [
+        "fields",
+        "instance",
+        "sys_id",
+        "table_name"
+      ],
+      "required": [
+        "sys_id",
+        "table_name"
+      ]
+    },
+    "SN-Get-Table-Schema": {
+      "properties": [
+        "instance",
+        "table_name"
+      ],
+      "required": [
+        "table_name"
+      ]
+    },
+    "SN-Inspect-Update-Set": {
+      "properties": [
+        "instance",
+        "show_components",
+        "show_dependencies",
+        "update_set"
+      ],
+      "required": [
+        "update_set"
+      ]
+    },
+    "SN-List-Available-Tables": {
+      "properties": [
+        "category",
+        "instance"
+      ],
+      "required": []
+    },
+    "SN-List-ChangeRequests": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query",
+        "state",
+        "type"
+      ],
+      "required": []
+    },
+    "SN-List-CmdbCis": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query"
+      ],
+      "required": []
+    },
+    "SN-List-Incidents": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "priority",
+        "query",
+        "state"
+      ],
+      "required": []
+    },
+    "SN-List-Problems": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query"
+      ],
+      "required": []
+    },
+    "SN-List-SysUserGroups": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query"
+      ],
+      "required": []
+    },
+    "SN-List-SysUsers": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query"
+      ],
+      "required": []
+    },
+    "SN-List-Update-Sets": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query"
+      ],
+      "required": []
+    },
+    "SN-Move-Records-To-Update-Set": {
+      "properties": [
+        "instance",
+        "progress",
+        "record_sys_ids",
+        "source_update_set",
+        "table",
+        "time_range",
+        "update_set_id"
+      ],
+      "required": [
+        "update_set_id"
+      ]
+    },
+    "SN-Natural-Language-Search": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "order_by",
+        "query",
+        "show_patterns",
+        "table"
+      ],
+      "required": [
+        "query"
+      ]
+    },
+    "SN-Publish-Workflow": {
+      "properties": [
+        "instance",
+        "start_activity_sys_id",
+        "version_sys_id"
+      ],
+      "required": [
+        "start_activity_sys_id",
+        "version_sys_id"
+      ]
+    },
+    "SN-Query-Table": {
+      "properties": [
+        "fields",
+        "instance",
+        "limit",
+        "offset",
+        "order_by",
+        "query",
+        "table_name"
+      ],
+      "required": [
+        "table_name"
+      ]
+    },
+    "SN-Register-Instance": {
+      "properties": [
+        "authType",
+        "authorizeUrl",
+        "callbackPath",
+        "clientId",
+        "description",
+        "grantType",
+        "makeDefault",
+        "name",
+        "redirectPort",
+        "scope",
+        "tokenUrl",
+        "url",
+        "username"
+      ],
+      "required": [
+        "name",
+        "url"
+      ]
+    },
+    "SN-Resolve-Incident": {
+      "properties": [
+        "incident_number",
+        "instance",
+        "resolution_code",
+        "resolution_notes"
+      ],
+      "required": [
+        "incident_number",
+        "resolution_notes"
+      ]
+    },
+    "SN-Run-ATF-Suite": {
+      "properties": [
+        "browser_name",
+        "browser_version",
+        "instance",
+        "is_performance_run",
+        "os_name",
+        "os_version",
+        "poll_interval_seconds",
+        "run_in_cloud",
+        "test_suite_name",
+        "test_suite_sys_id",
+        "timeout_seconds",
+        "wait"
+      ],
+      "required": []
+    },
+    "SN-Run-ATF-Test": {
+      "properties": [
+        "capture_node_logs",
+        "instance",
+        "poll_interval_seconds",
+        "run_in_cloud",
+        "test_name",
+        "test_sys_id",
+        "timeout_seconds",
+        "wait"
+      ],
+      "required": []
+    },
+    "SN-Set-Current-Application": {
+      "properties": [
+        "app_sys_id",
+        "instance"
+      ],
+      "required": [
+        "app_sys_id"
+      ]
+    },
+    "SN-Set-Instance": {
+      "properties": [
+        "instance_name"
+      ],
+      "required": []
+    },
+    "SN-Set-Update-Set": {
+      "properties": [
+        "instance",
+        "update_set_sys_id"
+      ],
+      "required": [
+        "update_set_sys_id"
+      ]
+    },
+    "SN-Update-Record": {
+      "properties": [
+        "data",
+        "instance",
+        "sys_id",
+        "table_name"
+      ],
+      "required": [
+        "data",
+        "sys_id",
+        "table_name"
+      ]
+    },
+    "SN-Upsert-Records": {
+      "properties": [
+        "allow_cross_scope",
+        "dry_run",
+        "instance",
+        "key_fields",
+        "records",
+        "table_name"
+      ],
+      "required": [
+        "key_fields",
+        "records",
+        "table_name"
+      ]
+    },
+    "SN-Validate-Configuration": {
+      "properties": [
+        "catalog_item",
+        "checks",
+        "instance"
+      ],
+      "required": [
+        "catalog_item"
+      ]
+    }
+  },
   "docsOnlyTools": [
     "SN-Docs-Families",
     "SN-Docs-Get",

@@ -77,7 +77,7 @@ Identify the slowest transactions in your instance:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_slow_transaction
-  query: sys_created_on>javascript:gs.daysAgo(7)^ORDERBYresponse_time^ORDERBYDESCtrue
+  query: sys_created_on>javascript:gs.daysAgo(7)^ORDERBYDESCresponse_time
   fields: url,response_time,user,client_transaction,sys_created_on
   limit: 50
 ```

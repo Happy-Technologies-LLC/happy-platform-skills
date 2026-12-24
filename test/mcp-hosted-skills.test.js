@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const readJson = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
 const manifest = await readJson('contracts/mcp-hosted-skills.json');
-const tools = new Set((await readJson('contracts/happy-platform-mcp-7.3.1.json')).tools);
+const tools = new Set(Object.keys((await readJson('contracts/happy-platform-mcp-7.3.1.json')).tools));
 const catalogPaths = (await readdir(join(root, 'skills'), { recursive: true }))
   .filter(path => path.endsWith(`${sep}SKILL.md`))
   .map(path => dirname(path).split(sep).join('/'));

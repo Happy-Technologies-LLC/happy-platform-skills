@@ -19,7 +19,7 @@ const MCP_TOOL_CONTRACT = JSON.parse(await readFile(
   join(REPOSITORY_ROOT, 'contracts', 'happy-platform-mcp-7.3.1.json'),
   'utf8'
 ));
-const SUPPORTED_MCP_TOOLS = new Set(MCP_TOOL_CONTRACT.tools);
+const SUPPORTED_MCP_TOOLS = new Set(Object.keys(MCP_TOOL_CONTRACT.tools));
 
 const RELEASE_SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -42,6 +42,60 @@ const REQUIRED_SECTIONS = ['overview', 'prerequisites', 'procedure'];
 
 // Recommended sections
 const RECOMMENDED_SECTIONS = ['best practices'];
+
+/**
+ * Argument names of a `Tool:` block: the keys at the first indentation level under
+ * `Parameters:`, up to the next `Tool:` line, closing fence or outdented line.
+ */
+function blockArguments(lines) {
+  let index = 0;
+  while (index < lines.length && !lines[index].trim()) index++;
+  if (/^\s*\.\.\./.test(lines[index] ?? '')) return null;
+  if (!/^\s*Parameters:/.test(lines[index] ?? '')) return [];
+
+  const args = [];
+  let indent;
+  for (const line of lines.slice(index + 1)) {
+    if (/^\s*(?:```|Tool:)/.test(line)) break;
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    const depth = line.length - line.trimStart().length;
+    indent ??= depth;
+    if (depth < indent) break;
+    const key = depth === indent && line.trim().match(/^([A-Za-z_]\w*)\s*:/)?.[1];
+    if (key) args.push(key);
+  }
+  return args;
+}
+
+/** Top-level `name:` keys of an inline `SN-Tool(name: value, ...)` call. */
+function inlineArguments(text, start) {
+  const segments = [''];
+  let depth = 0;
+  for (let index = start; index < text.length; index++) {
+    const character = text[index];
+    if ('([{'.includes(character)) depth++;
+    else if (')]}'.includes(character)) depth--;
+    if (depth < 0) break;
+    if (character === ',' && depth === 0) segments.push('');
+    else segments[segments.length - 1] += character;
+  }
+  return segments.map(segment => segment.match(/^\s*([A-Za-z_]\w*)\s*:/)?.[1]).filter(Boolean);
+}
+
+/** Every tool call written in a Markdown body whose arguments can be read. */
+function toolInvocations(body) {
+  const invocations = [];
+  for (const match of body.matchAll(/^[ \t]*Tool:[ \t]*(SN-[A-Za-z0-9-]+)[ \t]*$/gm)) {
+    const args = blockArguments(body.slice(match.index + match[0].length + 1).split('\n'));
+    if (args) invocations.push({ toolName: match[1], args, index: match.index });
+  }
+  for (const match of body.matchAll(/\b(SN-[A-Za-z0-9-]+)\(/g)) {
+    const args = inlineArguments(body, match.index + match[0].length);
+    // A call without any `name:` argument is prose shorthand, not an example to run.
+    if (args.length) invocations.push({ toolName: match[1], args, index: match.index });
+  }
+  return invocations;
+}
 
 export class SkillValidator {
   constructor() {
@@ -290,6 +344,18 @@ export class SkillValidator {
       if (!SUPPORTED_MCP_TOOLS.has(toolName)) {
         const line = bodyStartLine + this.lineOf(body, toolName) - 1;
         this.error(line, `Unsupported MCP tool: ${toolName}`);
+      }
+    }
+
+    for (const { toolName, args, index } of toolInvocations(body)) {
+      if (!SUPPORTED_MCP_TOOLS.has(toolName)) continue;
+      const { properties, required } = MCP_TOOL_CONTRACT.tools[toolName];
+      const line = bodyStartLine + body.slice(0, index).split('\n').length - 1;
+      for (const name of args) {
+        if (!properties.includes(name)) this.error(line, `Unsupported argument for ${toolName}: ${name}`);
+      }
+      for (const name of required) {
+        if (!args.includes(name)) this.error(line, `Missing required argument for ${toolName}: ${name}`);
       }
     }
   }

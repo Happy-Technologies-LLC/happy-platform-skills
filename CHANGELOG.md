@@ -17,7 +17,8 @@ All notable changes to Happy Platform Skills are documented here.
 - Retargeted the catalog from the 6.x server to Happy Platform MCP 7.x. The tool
   contract is now `contracts/happy-platform-mcp-7.3.1.json` (64 live tools, six
   in docs-only mode) and is generated from the released server's `tools/list`;
-  the 6.1.0 manifest is removed.
+  the 6.1.0 manifest is removed. It records each tool's arguments, and
+  `npm run validate` rejects unknown or missing ones in skill examples.
 - Re-verified the natural-language fixtures against the 7.3.1 parser, through
   `SN-Natural-Language-Search`, and renamed them to
   `contracts/happy-platform-mcp-7.3.1-natural-language.json`. No encoded query
@@ -50,7 +51,8 @@ All notable changes to Happy Platform Skills are documented here.
 - Across the whole catalog: tool arguments that the 7.x schemas do not accept,
   `SN-Add-Work-Notes` calls on records other than incidents (now
   `SN-Update-Record`), date queries that `SN-Query-Table` and `SN-Aggregate`
-  refuse (compound `ON...@` and `BETWEEN` operands, `gs.nowDateTime()`), and
+  refuse (compound `ON...@` and `BETWEEN` operands, `gs.nowDateTime()`), `ON`
+  filters without date operands, which ServiceNow ignores, and
   `order_by` on query and list tools, which 7.3.1 ignores (now `ORDERBY` in
   `query`). Each changed skill has a new patch version or higher.
 
