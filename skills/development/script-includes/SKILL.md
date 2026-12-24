@@ -1718,6 +1718,8 @@ FormHelperAjax.prototype = Object.extendsObject(AbstractAjaxProcessor, {
         return JSON.stringify(result);
     },
 
+    isPublic: function() { return false; }, // Guests cannot call this class
+
     type: 'FormHelperAjax'
 });
 ```
