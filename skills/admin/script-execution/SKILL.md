@@ -1,6 +1,6 @@
 ---
 name: script-execution
-version: 1.1.1
+version: 1.1.2
 description: Run background scripts with parsed output, scope selection, and rollback, or generate fix scripts. Use when no record, batch, or bulk tool can do the job.
 author: Happy Technologies LLC
 tags: [admin, scripts, automation, rollback, fix-scripts, debugging, development]
@@ -386,6 +386,10 @@ When automated execution is unavailable or a person must review and run the scri
 to a new file in the MCP server's `./scripts` directory. Paste it into **Scripts - Background** to run it. The file
 is on the machine that runs the server, so with a remote server ask its operator for the file or use the script text
 you sent.
+
+A server policy can refuse this tool, `wait: false`, or the sys_trigger fallback, even when the tool is listed. Do not
+work around a refusal. If only the asynchronous run was refused, run the script with `wait: true`; otherwise give the
+user the script text to review and run in **Scripts - Background**.
 
 **Using MCP:**
 ```

@@ -1,6 +1,6 @@
 ---
 name: configuration-validation
-version: 1.0.1
+version: 1.0.2
 description: Validate ServiceNow configurations including catalog items, workflows, and business rules
 author: Happy Technologies LLC
 tags: [admin, validation, quality, testing, configuration]
@@ -311,6 +311,7 @@ Parameters:
 | Name Convention | Follows naming conventions | Medium |
 | API Name | Unique and descriptive | Medium |
 | Client Callable | Only if needed (security risk) | High |
+| Guest Access | If client callable, `isPublic()` returns `false` unless guests must call it | Critical |
 | Syntax | Valid JavaScript syntax | Critical |
 | Prototype Pattern | Uses proper class pattern | Medium |
 | Documentation | Has JSDoc comments | Low |

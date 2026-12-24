@@ -1,6 +1,6 @@
 ---
 name: application-scope
-version: 1.0.2
+version: 1.0.3
 description: Manage application scope and matching update sets. Use before creating or changing records in a scoped application, or when changes land in the wrong scope or update set.
 author: Happy Technologies LLC
 tags: [admin, scope, application, development, scoped-app]
@@ -77,8 +77,9 @@ Parameters:
 
 **Important:** The tool switches scope through the UI application picker and reads the picker back in the same session.
 It reports success, with the previous scope, only when the change took effect; otherwise it returns an error. Pass
-`global` as `app_sys_id` to return to the Global scope. It also saves the scope as your `apps.current_app` user
-preference, so later sessions start in it. ServiceNow keeps a current update set per application, so switching scope
+`global` as `app_sys_id` to return to the Global scope. From server 7.3.1 it also saves the scope as your
+`apps.current_app` user preference, so later sessions start in it; earlier releases switch only the current session.
+ServiceNow keeps a current update set per application, so switching scope
 can change the current update set.
 
 **Verification:**

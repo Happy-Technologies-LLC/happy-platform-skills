@@ -1,6 +1,6 @@
 ---
 name: batch-operations
-version: 1.1.0
+version: 1.1.1
 description: Bulk create, update, upsert, and delete with relationships, dry runs, and error handling. Use when creating, changing, deleting, or importing many records at once.
 author: Happy Technologies LLC
 tags: [admin, batch, bulk, performance, optimization, mass-update, data-migration]
@@ -49,6 +49,8 @@ This skill covers efficient techniques for bulk operations in ServiceNow:
 - **Access:** Target tables and related reference tables
 - **Knowledge:** GlideRecord API, table relationships, ServiceNow data model
 - **Environment:** Test in sub-production first for large operations
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Aggregate`, `SN-Bulk-Update`, `SN-Bulk-Delete`, and
+  `SN-Upsert-Records`. If a tool is not listed, say so; do not replace it with a background script without approval.
 
 ## Choosing a Tool
 
@@ -114,6 +116,7 @@ Parameters:
 ```
 
 By default (`transaction: true`) the call stops at the first failed operation and deletes the records it already created, in reverse order. The error lists the failed operation, the rolled-back sys_ids, and any it could not delete. With `transaction: false` every operation is tried and nothing is deleted.
+Before 7.3.1 nothing is deleted: records created before the failure remain, and the error lists them.
 
 #### Step 1.2: Parallel MCP Calls
 
@@ -403,15 +406,17 @@ Parameters:
     gr.setLimit(1000);
     gr.query();
 
+    var DRY_RUN = true;  // Set to false only after the count is reviewed and approved
     var count = 0;
     while (gr.next()) {
-      gr.contact_type = 'email';
+      count++;
+      if (DRY_RUN) continue;
+      gr.contact_type = '<approved_value>';
       gr.setWorkflow(false);  // Disable business rules for this write
       gr.update();
-      count++;
     }
 
-    gs.info('Updated ' + count + ' old closed incidents (business rules disabled)');
+    gs.info((DRY_RUN ? '[DRY RUN] Would update ' : 'Updated ') + count + ' incidents');
   description: Bulk backfill with business rules disabled
 ```
 
@@ -473,6 +478,7 @@ Tool: SN-Execute-Background-Script
 Parameters:
   script: |
     // Comprehensive error tracking
+    var DRY_RUN = true;  // Set to false only after the result list is reviewed and approved
     var results = {
       success: [],
       errors: [],
@@ -496,8 +502,10 @@ Parameters:
         }
 
         // Attempt update
-        gr.work_notes = 'Batch processed on ' + new GlideDateTime().getDisplayValue();
-        gr.update();
+        if (!DRY_RUN) {
+          gr.work_notes = 'Batch processed on ' + new GlideDateTime().getDisplayValue();
+          gr.update();
+        }
 
         results.success.push({
           number: gr.number.toString(),
@@ -512,7 +520,7 @@ Parameters:
       }
     }
 
-    gs.info('Results Summary:');
+    gs.info((DRY_RUN ? '[DRY RUN] ' : '') + 'Results Summary:');
     gs.info('  Success: ' + results.success.length);
     gs.info('  Errors: ' + results.errors.length);
     gs.info('  Skipped: ' + results.skipped.length);
@@ -587,7 +595,8 @@ Parameters:
 
 #### Step 4.3: Rollback
 
-- `SN-Batch-Create` removes what it created when an operation fails (`transaction: true`, the default).
+- `SN-Batch-Create` removes what it created when an operation fails (`transaction: true`, the default; server 7.3.1
+  or later).
 - `SN-Execute-Background-Script` records a rollback context by default (`record_for_rollback`), so the run's record changes can be reverted from the link in its result.
 - `SN-Bulk-Update`, `SN-Bulk-Delete`, `SN-Batch-Update`, and `SN-Upsert-Records` have no rollback. Query and save the current values first if you may need to restore them.
 

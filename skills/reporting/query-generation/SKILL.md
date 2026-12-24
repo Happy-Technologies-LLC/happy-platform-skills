@@ -1,6 +1,6 @@
 ---
 name: query-generation
-version: 1.1.0
+version: 1.1.1
 description: Generate ServiceNow encoded queries, aggregates, and report filters from natural language descriptions. Use when a data question has to become a query, a count or other total, or a report.
 author: Happy Technologies LLC
 tags: [reporting, queries, aggregate, glide-aggregate, filters, encoded-query, sys-report, natural-language, data-analysis]
@@ -42,6 +42,8 @@ This skill covers translating natural language descriptions into ServiceNow quer
 
 - **Roles:** `itil`, `report_user`, `admin`, or any role with read access to target tables
 - **Access:** Target data tables, sys_dictionary for field validation, sys_report for report creation
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Aggregate`. If the tool is not listed, say so; do not replace
+  it with a background script without approval.
 - **Knowledge:** ServiceNow encoded query syntax, GlideRecord API, data types
 - **Related Skills:** See `analytics-generation` for dashboard creation
 

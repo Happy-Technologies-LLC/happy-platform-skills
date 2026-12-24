@@ -1,6 +1,6 @@
 ---
 name: acl-management
-version: 1.1.0
+version: 1.1.1
 description: "Use when reviewing, designing or debugging ServiceNow ACLs: access denied problems, table, row and field security, and role requirements."
 author: Happy Technologies LLC
 tags: [security, acl, access-control, permissions, authorization, rbac]
@@ -46,6 +46,8 @@ Access Control Lists (ACLs) are the foundation of ServiceNow security. This skil
 
 - **Roles:** `admin` to read ACLs; `security_admin`, elevated in the UI, to create or change them
 - **Access:** sys_security_acl, sys_security_acl_role tables
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Aggregate` and `SN-Upsert-Records`. If a tool is not listed,
+  say so; do not replace it with a background script without approval.
 - **Knowledge:** Understanding of ServiceNow roles and user groups
 - **Plugins:** Core platform (ACLs are built-in)
 
@@ -89,7 +91,8 @@ Field ACLs:  incident.state -> task.state -> *.state -> incident.* -> task.* -> 
    widen access as well as narrow it. Test with an impersonated user.
 5. **Default:** with the property `glide.sm.default_mode` set to `deny`, objects that match only the `*` table ACLs
    are available to admins only.
-6. **Admin:** users with `admin` pass any ACL that has `admin_overrides` set.
+6. **Admin:** users with `admin` pass any ACL that has `admin_overrides` set. With it cleared they still pass role
+   checks, so only a condition or script can keep them out.
 
 ## Procedure
 
@@ -185,10 +188,13 @@ requires_role: [u_custom_table_user]
 name: u_custom_table.ssn_number
 operation: read
 type: record
-admin_overrides: true
+admin_overrides: false
 active: true
-description: "Restrict SSN field to authorized users only"
+description: "Restrict SSN field to members of one group"
 requires_role: [hr_admin, security_admin]   # any one of these roles passes
+script: |
+  // Administrators pass role checks, so require the group membership too
+  answer = gs.getUser().isMemberOf('<authorized_group_name>');
 ```
 
 #### 2.3 Row-Level ACL (Condition-Based)
@@ -577,6 +583,9 @@ type: record
 admin_overrides: false
 description: "SSN access restricted - security clearance required"
 requires_role: [u_security_cleared]
+script: |
+  // Administrators pass role checks, so require the group membership too
+  answer = gs.getUser().isMemberOf('<cleared_group_name>');
 ```
 
 ## Related Skills

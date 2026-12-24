@@ -1,6 +1,6 @@
 ---
 name: data-quality
-version: 1.1.0
+version: 1.1.1
 description: CMDB data quality management including KPIs, duplicate detection, stale records, and reconciliation. Use when assessing CMDB health or cleaning up incomplete, duplicate, stale, or orphaned CIs.
 author: Happy Technologies LLC
 tags: [cmdb, data-quality, governance, reconciliation, compliance, itil]
@@ -44,6 +44,8 @@ A CMDB is only as valuable as its data quality. Poor data leads to failed change
 
 - **Roles:** `cmdb_admin` for full access, `itil` for read-only assessment
 - **Access:** cmdb_ci, cmdb_rel_ci, sys_audit tables
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Aggregate`. If the tool is not listed, say so; do not replace
+  it with a background script without approval.
 - **Knowledge:** CMDB structure, identification rules
 - **Related skills:** `ci-discovery`, `relationship-mapping`
 
@@ -262,7 +264,8 @@ Parameters:
       if (gr.last_discovered) {
         var lastDisc = new GlideDateTime(gr.last_discovered);
         var now = new GlideDateTime();
-        var daysSince = gs.dateDiff(lastDisc, now, true) / (24 * 60 * 60 * 1000);
+        // getNumericValue() is in milliseconds
+        var daysSince = (now.getNumericValue() - lastDisc.getNumericValue()) / (24 * 60 * 60 * 1000);
 
         if (daysSince > 30) {
           issues.push('Not discovered in ' + Math.round(daysSince) + ' days');

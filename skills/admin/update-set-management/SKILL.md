@@ -1,6 +1,6 @@
 ---
 name: update-set-management
-version: 1.0.2
+version: 1.0.3
 description: Create, track, move, and validate update sets. Use before making configuration changes, or when changes landed in the wrong update set or must go to another instance.
 author: Happy Technologies LLC
 tags: [admin, update-set, deployment, migration, development]
@@ -46,6 +46,8 @@ Update sets are the foundation of ServiceNow configuration management. This skil
 
 - **Roles:** `admin` or `update_set_admin`
 - **Access:** sys_update_set and sys_update_xml tables
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Upsert-Records`. If the tool is not listed, say so; do not
+  replace it with a background script without approval.
 - **Environment:** Development or test instance (never create update sets in production)
 
 ## Procedure
@@ -174,7 +176,7 @@ If records accidentally went to Default or wrong update set:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_update_xml
-  query: update_set=<wrong_set_sys_id>^sys_created_on>=javascript:gs.beginningOfToday()
+  query: update_set=<wrong_set_sys_id>^sys_created_by=<your_user_name>^sys_created_on>=javascript:gs.beginningOfToday()
   fields: sys_id,target_name,type
 
 Tool: SN-Move-Records-To-Update-Set
@@ -185,16 +187,9 @@ Parameters:
     - <record_sys_id_2>
 ```
 
-**Or move by creation time.** `source_update_set` takes the source set's name and only narrows a `time_range`; on its own it selects nothing.
-```
-Tool: SN-Move-Records-To-Update-Set
-Parameters:
-  update_set_id: <correct_update_set_sys_id>
-  source_update_set: Default
-  time_range:
-    start: "2026-02-06 09:00:00"
-    end: "2026-02-06 17:00:00"
-```
+**Do not move by `time_range` on a shared instance.** It moves every matching record, whoever created it, from every
+update set with the name in `source_update_set` (each scope has its own `Default`), and has no dry run. Use the query
+above and move by sys_id.
 
 ### Step 6: Complete the Update Set
 

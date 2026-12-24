@@ -46,8 +46,27 @@ All notable changes to Happy Platform Skills are documented here.
   API; `SN-Approve-Change` only sets the `approval` field; and `enforce_acl`
   takes `REST_Endpoint` ACL sys_ids, not a boolean.
 - `security/acl-management` says that the record tools cannot write ACLs and not
-  to work around that, and `development/script-includes` warns that a public
-  `isPublic()` class is open to users who are not logged in.
+  to work around that.
+- Client-callable script include examples in `development/script-includes`,
+  `development/client-scripts` and `development/code-assist` return `false` from
+  `isPublic()`. When it returns `true`, or is missing while
+  `glide.script.ccsi.ispublic` is not `false`, users who are not logged in can
+  call the class. `development/code-review` and
+  `admin/configuration-validation` now check for this.
+- `admin/update-set-management` no longer shows a record move by `time_range`,
+  which has no creator or scope filter and no dry run.
+- `admin/batch-operations`: two background scripts that write to many incidents
+  now start as dry runs, and the backfill no longer invents a `contact_type`
+  value.
+- `security/acl-management`: restricted-field examples use a script, because
+  administrators pass role checks.
+- `cmdb/data-quality` computes the age of a discovered CI in days, and
+  `admin/generic-crud-operations` sets `impact` and `urgency` instead of the
+  calculated `priority`.
+- Skills state that `SN-Aggregate`, `SN-Bulk-Update`, `SN-Bulk-Delete`,
+  `SN-Upsert-Records`, the `SN-Batch-Create` rollback and the saved current
+  application need server 7.3.1 or later, and what to do when a server policy
+  refuses a script run or a documentation sync.
 - Across the whole catalog: tool arguments that the 7.x schemas do not accept,
   `SN-Add-Work-Notes` calls on records other than incidents (now
   `SN-Update-Record`), date queries that `SN-Query-Table` and `SN-Aggregate`

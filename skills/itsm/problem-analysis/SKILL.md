@@ -1,6 +1,6 @@
 ---
 name: problem-analysis
-version: 1.1.0
+version: 1.1.1
 description: "Use when investigating recurring incidents or working a problem record: root cause analysis, known errors, workarounds, permanent fixes and closure."
 author: Happy Technologies LLC
 tags: [itsm, problem, rca, root-cause, known-error, workaround, itil]
@@ -47,6 +47,8 @@ This skill provides a comprehensive framework for Problem Management in ServiceN
 
 - **Roles:** `problem_manager`, `problem_admin`, or `itil`
 - **Access:** Read/write to problem, problem_task and incident tables
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Bulk-Update`. If the tool is not listed, say so; do not
+  replace it with a background script without approval.
 - **Knowledge:** Root cause analysis techniques (5 Whys, Fishbone)
 - **Related Skills:** `incident-lifecycle`, `major-incident`
 

@@ -1,6 +1,6 @@
 ---
 name: client-scripts
-version: 1.0.3
+version: 1.0.4
 description: "Use when writing or debugging ServiceNow client scripts: onLoad, onChange, onSubmit and onCellEdit, the g_form API, GlideAjax server calls, and form performance."
 author: Happy Technologies LLC
 tags: [development, client-scripts, scripting, client-side, forms, g-form, glide-ajax, mobile]
@@ -500,6 +500,12 @@ Parameters:
           }
 
           return count.toString();
+        },
+
+        // Without isPublic(), guests can call this class unless
+        // glide.script.ccsi.ispublic is false
+        isPublic: function() {
+          return false;
         },
 
         type: 'IncidentAjaxUtils'

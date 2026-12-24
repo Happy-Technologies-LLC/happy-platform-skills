@@ -1,6 +1,6 @@
 ---
 name: debugging-techniques
-version: 1.1.0
+version: 1.1.1
 description: "Use when a ServiceNow script, business rule, client script, workflow or flow misbehaves: logs, Script Debugger, session debug, transaction and slow query analysis."
 author: Happy Technologies LLC
 tags: [development, debugging, troubleshooting, logs, errors]
@@ -29,6 +29,8 @@ Master the art of debugging ServiceNow applications using built-in tools and tec
 - Access to System Logs (System Logs > All)
 - Browser Developer Tools knowledge (Chrome DevTools, Firefox Developer Tools)
 - Understanding of JavaScript fundamentals
+- Happy Platform MCP 7.3.1 or later for `SN-Aggregate`. If the tool is not listed, say so; do not replace it with a
+  background script without approval.
 
 ## Procedure
 

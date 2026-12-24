@@ -1,6 +1,6 @@
 ---
 name: script-includes
-version: 1.0.3
+version: 1.0.4
 description: "Use when writing or reviewing ServiceNow Script Includes: classes, client-callable GlideAjax, inheritance, scoping, security and testing."
 author: Happy Technologies LLC
 tags: [development, script-includes, scripting, server-side, classes, reusability]
@@ -415,8 +415,11 @@ Parameters:
           },
 
           // SECURITY: every method whose name does not start with "_" is callable
-          // from the client. Do not add isPublic(): returning true lets users who
-          // are not logged in call the class.
+          // from the client. Without isPublic(), guests can call this class unless
+          // glide.script.ccsi.ispublic is false.
+          isPublic: function() {
+              return false;
+          },
 
           type: 'IncidentAjax'
       });
@@ -536,8 +539,8 @@ SecureIncidentAjax.prototype = Object.extendsObject(AbstractAjaxProcessor, {
         return JSON.stringify({ success: true });
     },
 
-    // Prefix helpers with "_" so the client cannot call them. No isPublic():
-    // returning true would expose this class to guests.
+    // Prefix helpers with "_" so the client cannot call them.
+    isPublic: function() { return false; },
 
     type: 'SecureIncidentAjax'
 });
@@ -552,6 +555,7 @@ SecureIncidentAjax.prototype = Object.extendsObject(AbstractAjaxProcessor, {
 var MyAjaxProcessor = Class.create();
 MyAjaxProcessor.prototype = Object.extendsObject(AbstractAjaxProcessor, {
     // Your methods here
+    isPublic: function() { return false; }, // Guests cannot call this class
     type: 'MyAjaxProcessor'
 });
 ```
@@ -1490,7 +1494,7 @@ explicit target `instance` on each call.
 - **Validate inputs** - Never trust client data in GlideAjax
 - **Check permissions** - Use `GlideRecordSecure` (or `canRead()`, `canWrite()`); `GlideRecord` ignores ACLs
 - **Limit exposure** - Only mark methods client_callable when necessary
-- **Leave isPublic() alone** - Returning true lets users who are not logged in call the class
+- **Return false from isPublic()** - Without it, the class is open to users who are not logged in unless `glide.script.ccsi.ispublic` is `false`. Also add an execute ACL of type `client_callable_script_include` to limit which signed-in users can call it
 
 ### Testing
 
@@ -1525,7 +1529,7 @@ Verify:
 **Solution:**
 1. Verify `client_callable` is true
 2. Verify method returns a value (string)
-3. Check the method name doesn't start with `_` (public pages also need `isPublic()`)
+3. Check the method name doesn't start with `_` (only a class meant for guests should return true from `isPublic()`)
 4. Check system logs for server errors
 
 ### Cannot Extend Class

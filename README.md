@@ -205,7 +205,7 @@ Skills are designed to work across multiple AI platforms:
 
 ## MCP Tool Contract
 
-The catalog targets Happy Platform MCP 7.x. The bundled contract, generated from server 7.3.1, contains exactly 64 live MCP tools. Docs-only startup exposes exactly six docs-only tools: the five documentation tools plus `SN-Register-Instance`.
+The catalog targets Happy Platform MCP 7.3.1 and later 7.x releases. The bundled contract, generated from server 7.3.1, contains exactly 64 live MCP tools. Docs-only startup exposes exactly six docs-only tools: the five documentation tools plus `SN-Register-Instance`.
 
 ---
 

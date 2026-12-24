@@ -1,6 +1,6 @@
 ---
 name: automated-testing
-version: 1.2.0
+version: 1.2.1
 description: "Use when creating, changing, running or debugging ServiceNow Automated Test Framework (ATF) tests, suites and steps, or reading their results and logs."
 author: Happy Technologies LLC
 tags: [development, testing, atf, automation, quality, tdd, ci-cd]
@@ -63,6 +63,8 @@ The Automated Test Framework (ATF) is ServiceNow's native testing solution for v
 - **Plugins:** Automated Test Framework (com.snc.automated_testing); CI/CD REST API (`com.glide.continuousdelivery`) to run tests with the ATF tools
 - **Running tests:** `sn_cicd.sys_ci_automation` or `admin` role for the MCP user, and `sn_atf.runner.enabled` = `true` (see Step 7.1)
 - **Access:** sys_atf_test, sys_atf_test_suite, sys_atf_step tables
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Aggregate` and `SN-Bulk-Delete`. If a tool is not listed, say
+  so; do not replace it with a background script without approval.
 - **Knowledge:** Basic understanding of ServiceNow scripting (GlideRecord, client scripts)
 - **Related Skills:** `script-execution`, `update-set-management`
 

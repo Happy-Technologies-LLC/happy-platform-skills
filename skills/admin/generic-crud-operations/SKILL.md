@@ -1,6 +1,6 @@
 ---
 name: generic-crud-operations
-version: 1.1.0
+version: 1.1.1
 description: Query, count, create, read, update, and delete records in any ServiceNow table. Use when a task reads or writes table records and no more specific skill applies.
 author: Happy Technologies LLC
 tags: [admin, crud, tables, api, basics]
@@ -28,6 +28,8 @@ ServiceNow MCP provides generic tools that work on ANY table in the platform. Th
 - MCP ServiceNow server configured and running
 - Appropriate ServiceNow roles for target tables (varies by table)
 - Basic understanding of ServiceNow table structure (sys_id, display values)
+- Happy Platform MCP 7.3.1 or later for `SN-Aggregate` and `SN-Bulk-Delete`. If a tool is not listed, say so; do not
+  replace it with a background script without approval.
 
 ## Procedure
 
@@ -202,7 +204,8 @@ Parameters:
     state: 2
     assigned_to: <user_sys_id>
     work_notes: Investigation in progress
-    priority: 2
+    impact: 2    # priority is calculated from impact and urgency
+    urgency: 1
 ```
 
 **Update Reference Fields:**

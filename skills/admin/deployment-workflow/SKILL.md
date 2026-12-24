@@ -1,6 +1,6 @@
 ---
 name: deployment-workflow
-version: 1.1.0
+version: 1.1.1
 description: "Promote changes between instances: update set export, import, preview, conflicts, validation, and back-out. Use when moving configuration or data records to another instance."
 author: Happy Technologies LLC
 tags: [admin, deployment, update-set, migration, promotion, rollback, devops]
@@ -48,6 +48,8 @@ This skill provides a complete framework for deploying ServiceNow configurations
 
 - **Roles:** `admin` or `update_set_admin` on both source and target instances
 - **Access:** sys_update_set, sys_update_xml, sys_remote_update_set tables
+- **Server:** Happy Platform MCP 7.3.1 or later for `SN-Upsert-Records`. If the tool is not listed, say so; do not
+  replace it with a background script without approval.
 - **Environment:** Properly configured instance connections (for automated retrieval)
 - **Related Skills:** `update-set-management` should be completed first
 

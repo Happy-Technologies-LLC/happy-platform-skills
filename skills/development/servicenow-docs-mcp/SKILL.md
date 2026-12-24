@@ -1,6 +1,6 @@
 ---
 name: servicenow-docs-mcp
-version: 2.0.0
+version: 2.0.1
 description: Find, read and search official ServiceNow product documentation with the documentation tools of Happy Platform MCP 7.x, including the optional local full-text index
 author: Happy Technologies LLC
 tags: [development, mcp, servicenow-docs, documentation, search, sqlite, fts, vector, github, rag]
@@ -82,7 +82,8 @@ Optional settings:
 | `HAPPY_DOCS_ENABLE_VECTOR` | `false` | Add vector ranking to search |
 | `HAPPY_DOCS_EMBEDDING_PROVIDER` | `none` | `local` is the only provider; it computes embeddings on the server host |
 
-Then sync each family once, and again when you need newer content. A sync downloads many pages, so ask before starting one:
+Then sync each family once, and again when you need newer content. A sync downloads many pages, so ask before starting one.
+If the server refuses the sync, ask its administrator to run it, and use `SN-Docs-Get` meanwhile.
 
 ```text
 Tool: SN-Docs-Sync
