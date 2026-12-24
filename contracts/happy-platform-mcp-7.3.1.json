@@ -1,26 +1,24 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "package": "happy-platform-mcp",
-  "version": "6.1.0",
+  "version": "7.3.1",
   "source": {
     "repository": "Happy-Technologies-LLC/happy-platform-mcp",
-    "files": [
-      "src/mcp-server-consolidated.js",
-      "src/docs/tool-definitions.js",
-      "src/instance-tools.js",
-      "src/cicd-atf.js"
-    ]
+    "method": "tools/list"
   },
   "tools": [
     "SN-Add-Change-Comment",
     "SN-Add-Comment",
     "SN-Add-Problem-Comment",
     "SN-Add-Work-Notes",
+    "SN-Aggregate",
     "SN-Approve-Change",
     "SN-Assign-Change",
     "SN-Assign-Incident",
     "SN-Batch-Create",
     "SN-Batch-Update",
+    "SN-Bulk-Delete",
+    "SN-Bulk-Update",
     "SN-Catalog-Get-Categories",
     "SN-Catalog-Get-Item",
     "SN-Catalog-Search-Items",
@@ -71,6 +69,15 @@
     "SN-Set-Instance",
     "SN-Set-Update-Set",
     "SN-Update-Record",
+    "SN-Upsert-Records",
     "SN-Validate-Configuration"
+  ],
+  "docsOnlyTools": [
+    "SN-Docs-Families",
+    "SN-Docs-Get",
+    "SN-Docs-Search",
+    "SN-Docs-Status",
+    "SN-Docs-Sync",
+    "SN-Register-Instance"
   ]
 }

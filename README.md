@@ -63,6 +63,12 @@ npm install happy-platform-skills
 npx skills add Happy-Technologies-LLC/happy-platform-skills --all --full-depth
 ```
 
+Happy Platform MCP 7.4 and later can also serve a curated set of these skills
+directly from the server, to clients that support MCP skills
+([`contracts/mcp-hosted-skills.json`](contracts/mcp-hosted-skills.json) lists
+them). This package remains the full catalog, and clients without MCP skill
+support need it.
+
 ### Usage with Claude Code
 
 ```bash
@@ -192,14 +198,14 @@ Skills are designed to work across multiple AI platforms:
 | **Total Skills** | 184 |
 | **Categories** | 23 |
 | **Platforms Supported** | 5+ |
-| **Live MCP Tools** | 60 |
+| **Live MCP Tools** | 64 |
 | **Docs-only MCP Tools** | 6 |
 
 ---
 
 ## MCP Tool Contract
 
-The bundled Happy Platform MCP v6.1 contract contains exactly 60 live MCP tools. Docs-only startup exposes exactly six docs-only tools: the five documentation tools plus `SN-Register-Instance`.
+The catalog targets Happy Platform MCP 7.x. The bundled contract, generated from server 7.3.1, contains exactly 64 live MCP tools. Docs-only startup exposes exactly six docs-only tools: the five documentation tools plus `SN-Register-Instance`.
 
 ---
 

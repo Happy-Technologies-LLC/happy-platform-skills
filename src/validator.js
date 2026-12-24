@@ -16,7 +16,7 @@ const REPOSITORY_ROOT = join(__dirname, '..');
 const PACKAGE_MANIFEST = JSON.parse(await readFile(join(REPOSITORY_ROOT, 'package.json'), 'utf8'));
 const PACKAGED_FILE_RULES = PACKAGE_MANIFEST.files || [];
 const MCP_TOOL_CONTRACT = JSON.parse(await readFile(
-  join(REPOSITORY_ROOT, 'contracts', 'happy-platform-mcp-6.1.0.json'),
+  join(REPOSITORY_ROOT, 'contracts', 'happy-platform-mcp-7.3.1.json'),
   'utf8'
 ));
 const SUPPORTED_MCP_TOOLS = new Set(MCP_TOOL_CONTRACT.tools);
@@ -393,10 +393,8 @@ export class SkillValidator {
     }
     for (const candidate of this.relatedSkillCandidates(related.content)) {
       if (markdownTargets.has(candidate.raw)) continue;
-      const normalized = candidate.target.includes('/')
-        ? candidate.target
-        : `${category}/${candidate.target}`;
-      if (!catalog.has(normalized)) {
+      const normalized = this.resolveRelatedTarget(candidate.target, category, catalog);
+      if (!normalized) {
         this.error(
           related.startLine + candidate.line - 1,
           `Unknown related skill target: ${candidate.target}`
@@ -411,6 +409,17 @@ export class SkillValidator {
         `Related Skills entry must resolve to a catalog skill: ${entry.target}`
       );
     }
+  }
+
+  /**
+   * A bare skill name means the same-category skill, or else the only skill in
+   * the catalog with that name (skills served over MCP refer to each other by name).
+   */
+  resolveRelatedTarget(target, category, catalog) {
+    if (target.includes('/')) return catalog.has(target) ? target : null;
+    if (catalog.has(`${category}/${target}`)) return `${category}/${target}`;
+    const matches = [...catalog].filter(path => path.endsWith(`/${target}`));
+    return matches.length === 1 ? matches[0] : null;
   }
 
   markdownLinks(content, referenceSource = content) {

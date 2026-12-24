@@ -3,43 +3,51 @@
 import { readFile, writeFile } from 'fs/promises';
 import { basename, dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { MCP_PACKAGE, MCP_VERSION, option, withServer } from './mcp-server-client.mjs';
 
 const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const sourceFiles = [
-  'src/mcp-server-consolidated.js',
-  'src/docs/tool-definitions.js',
-  'src/instance-tools.js',
-  'src/cicd-atf.js'
-];
 
-function option(name, fallback) {
-  const index = process.argv.indexOf(name);
-  return index === -1 ? fallback : process.argv[index + 1];
-}
-
-export async function buildContract(sourceRoot) {
-  const packageJson = JSON.parse(await readFile(join(sourceRoot, 'package.json'), 'utf8'));
+async function listTools(request) {
   const names = [];
-
-  for (const relativePath of sourceFiles) {
-    const source = await readFile(join(sourceRoot, relativePath), 'utf8');
-    for (const match of source.matchAll(/\bname:\s*['"](SN-[A-Za-z0-9-]+)['"]/g)) names.push(match[1]);
-    for (const match of source.matchAll(/\bTOOL_NAME\s*=\s*['"](SN-[A-Za-z0-9-]+)['"]/g)) names.push(match[1]);
-  }
+  let cursor;
+  do {
+    const page = await request('tools/list', cursor ? { cursor } : {});
+    names.push(...page.tools.map(tool => tool.name));
+    cursor = page.nextCursor;
+  } while (cursor);
 
   const tools = [...new Set(names)].sort();
-  if (tools.length !== names.length) throw new Error('MCP source contains duplicate tool names');
+  if (tools.length !== names.length) throw new Error('MCP server lists duplicate tool names');
+  return tools;
+}
 
-  return {
-    schemaVersion: 1,
-    package: 'happy-platform-mcp',
-    version: packageJson.version,
-    source: {
-      repository: 'Happy-Technologies-LLC/happy-platform-mcp',
-      files: sourceFiles
-    },
-    tools
-  };
+export async function buildContract({ server, version }) {
+  return withServer({ server, version }, async start => {
+    // tools/list sends nothing to ServiceNow; the placeholder credentials only select normal mode.
+    const normal = await start({
+      env: {
+        SERVICENOW_INSTANCE_URL: 'https://example.invalid',
+        SERVICENOW_USERNAME: 'contract',
+        SERVICENOW_PASSWORD: 'contract'
+      }
+    });
+    if (normal.serverInfo.version !== version) {
+      throw new Error(`MCP version mismatch: expected ${version}, server is ${normal.serverInfo.version}`);
+    }
+    const docsOnly = await start({ args: ['--docs-only'] });
+
+    return {
+      schemaVersion: 2,
+      package: MCP_PACKAGE,
+      version,
+      source: {
+        repository: 'Happy-Technologies-LLC/happy-platform-mcp',
+        method: 'tools/list'
+      },
+      tools: await listTools(normal.request),
+      docsOnlyTools: await listTools(docsOnly.request)
+    };
+  });
 }
 
 export function serializeContract(contract) {
@@ -47,14 +55,12 @@ export function serializeContract(contract) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const sourceRoot = resolve(option('--source', join(repositoryRoot, '..', 'happy-platform-mcp')));
-  const outputPath = resolve(option('--output', join(repositoryRoot, 'contracts', 'happy-platform-mcp-6.1.0.json')));
-  const contract = await buildContract(sourceRoot);
+  const outputPath = resolve(option('--output', join(repositoryRoot, 'contracts', `${MCP_PACKAGE}-${MCP_VERSION}.json`)));
   const filenameVersion = basename(outputPath).match(/^happy-platform-mcp-(\d+\.\d+\.\d+)\.json$/)?.[1];
-  const expectedVersion = option('--expected-version', filenameVersion);
-  if (expectedVersion && contract.version !== expectedVersion) {
-    throw new Error(`MCP version mismatch: expected ${expectedVersion}, source package is ${contract.version}`);
-  }
+  const contract = await buildContract({
+    server: option('--server'),
+    version: option('--expected-version', filenameVersion ?? MCP_VERSION)
+  });
   const expected = serializeContract(contract);
 
   if (process.argv.includes('--check')) {
@@ -67,6 +73,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
   } else {
     await writeFile(outputPath, expected);
-    console.log(`Wrote ${JSON.parse(expected).tools.length} tools to ${outputPath}`);
+    console.log(`Wrote ${contract.tools.length} tools to ${outputPath}`);
   }
 }

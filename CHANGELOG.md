@@ -2,6 +2,36 @@
 
 All notable changes to Happy Platform Skills are documented here.
 
+## 2.6.0 - 2026-12-24
+
+### Added
+
+- `contracts/mcp-hosted-skills.json`: the 28 skills that Happy Platform MCP 7.4
+  and later can serve directly over MCP, with a test that keeps each of them
+  self-contained.
+- npm publishing from a `v*` tag through npm Trusted Publishing, with provenance
+  (`.github/workflows/publish.yml`).
+
+### Changed
+
+- Retargeted the catalog from the 6.x server to Happy Platform MCP 7.x. The tool
+  contract is now `contracts/happy-platform-mcp-7.3.1.json` (64 live tools, six
+  in docs-only mode) and is generated from the released server's `tools/list`;
+  the 6.1.0 manifest is removed.
+- Re-verified the natural-language fixtures against the 7.3.1 parser, through
+  `SN-Natural-Language-Search`, and renamed them to
+  `contracts/happy-platform-mcp-7.3.1-natural-language.json`. No encoded query
+  changed.
+- `development/mcp-server-installation` 2.0.0: rewritten for 7.x (npm,
+  Homebrew, Docker, platform limits, and the `instance credential bind` step
+  after a 6.x upgrade).
+- `development/servicenow-docs-mcp` 2.0.0: now describes how to use the
+  documentation tools instead of how to build them.
+- `itsm/natural-language-queries` 1.1.0 and `development/fluent-sdk` 1.1.1:
+  target 7.x.
+- A Related Skills entry may name a skill from another category by its name
+  alone when that name is unique in the catalog.
+
 ## 2.5.0 - 2026-10-26
 
 ### Security

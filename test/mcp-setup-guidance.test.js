@@ -42,26 +42,6 @@ function unsafeSecretExamples(markdown) {
     .filter(containsSecretCommand);
 }
 
-function positiveDocsOnlyRecommendations(markdown) {
-  const recommendations = [];
-
-  for (const example of fencedExamples(markdown)) {
-    if (/--docs-only\b/i.test(example)) recommendations.push(example);
-  }
-
-  const prose = markdown.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, '');
-  for (const line of prose.split('\n').filter(candidate => /--docs-only\b/i.test(candidate))) {
-    const clauses = line.split(/\s*(?:[.;]|\bbut\b|\bhowever\b|\byet\b|\bnevertheless\b)\s*/i);
-    for (const clause of clauses.filter(candidate => /--docs-only\b/i.test(candidate))) {
-      const explicitlyNegative = /\b(?:do not|don't|never|must not|avoid)\b|\b(?:unreliable|broken)\b|\b(?:does not|doesn't|cannot|can't|not reliably)\b/i.test(clause);
-      const recommendsUse = /\b(?:use|run|recommend|launch|start|invoke|pass|configure|add|set)\b/i.test(clause);
-      if (recommendsUse && !explicitlyNegative) recommendations.push(clause);
-    }
-  }
-
-  return recommendations;
-}
-
 describe('Happy Platform MCP setup guidance', () => {
   test.each(Object.entries(contents))('%s contains no secret-bearing examples', (_name, markdown) => {
     const forbidden = [
@@ -162,34 +142,29 @@ describe('Happy Platform MCP setup guidance', () => {
     expect(contents.installation).toMatch(/authorization_code[^\n]+zero-static-secret/i);
   });
 
-  test.each(['installation', 'docsOnly'])('%s independently documents docs-only and registration behavior', name => {
+  test.each(['installation', 'docsOnly'])('%s independently documents both docs-only switches', name => {
     const guidance = contents[name];
     expect(guidance).toContain('HAPPY_MCP_DOCS_ONLY=true');
-    expect(positiveDocsOnlyRecommendations(guidance)).toEqual([]);
+    expect(guidance).toContain('--docs-only');
     expect(guidance).toMatch(/automatic(?:ally)?[^\n]*docs-only/i);
+  });
+
+  test('installation documents safe MCP registration', () => {
+    const guidance = contents.installation;
     expect(guidance).toMatch(/metadata-only[^\n]*SN-Register-Instance|SN-Register-Instance[^\n]*metadata-only/i);
     expect(guidance).toMatch(/rejects? secret fields?/i);
     expect(guidance).toMatch(/live[^\n]*reload/i);
     expect(guidance).toMatch(/restart[^\n]*docs-only|docs-only[^\n]*restart/i);
-    expect(guidance).toMatch(/externally preprovisioned deterministic keychain refs?/i);
+    expect(guidance).toMatch(/already stored and bound to the same address/i);
   });
 
-  test.each([
-    ['fenced command', '```bash\nhappy-platform-mcp --docs-only\n```'],
-    ['imperative prose', 'Run `happy-platform-mcp --docs-only` to start documentation mode.'],
-    ['recommendation prose', 'We recommend using `--docs-only` for documentation mode.']
-  ])('detects a positive docs-only recommendation in %s', (_name, markdown) => {
-    expect(positiveDocsOnlyRecommendations(markdown)).toHaveLength(1);
-  });
-
-  test('allows an explicit warning about the unreliable docs-only flag', () => {
-    const policy = 'The `--docs-only` flag is unreliable and must not be used; set `HAPPY_MCP_DOCS_ONLY=true` instead.';
-    expect(positiveDocsOnlyRecommendations(policy)).toEqual([]);
-  });
-
-  test('rejects a mixed warning and positive docs-only recommendation', () => {
-    const mixed = 'The `--docs-only` flag is unreliable, but run `happy-platform-mcp --docs-only` anyway.';
-    expect(positiveDocsOnlyRecommendations(mixed)).toHaveLength(1);
+  test('installation documents the 6.x upgrade step and the unsupported platforms', () => {
+    const guidance = contents.installation;
+    expect(guidance).toContain('happy-platform-mcp instance credential bind');
+    expect(guidance).toContain('CREDENTIAL_ORIGIN_UNBOUND');
+    for (const platform of [/Windows ARM64/, /Alpine/, /glibc 2\.34/]) {
+      expect(guidance).toMatch(platform);
+    }
   });
 
   test('instance routing uses the live tools and concurrency semantics', () => {

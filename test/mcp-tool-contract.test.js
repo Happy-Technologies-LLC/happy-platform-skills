@@ -1,11 +1,11 @@
 import { describe, expect, test } from '@jest/globals';
-import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from 'fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'fs/promises';
 import { spawnSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { SkillValidator } from '../src/validator.js';
 
-const contractUrl = new URL('../contracts/happy-platform-mcp-6.1.0.json', import.meta.url);
+const contractUrl = new URL('../contracts/happy-platform-mcp-7.3.1.json', import.meta.url);
 const contract = JSON.parse(await readFile(contractUrl, 'utf8'));
 
 async function catalogMarkdown() {
@@ -16,6 +16,31 @@ async function catalogMarkdown() {
     path: `skills/${path}`,
     content: await readFile(new URL(path, skillsUrl), 'utf8')
   })));
+}
+
+/** A stdio MCP server that lists tools in two pages, or one docs tool with --docs-only. */
+function fakeMcpServer(version) {
+  return `
+const docsOnly = process.argv.includes('--docs-only');
+let buffer = '';
+process.stdin.on('data', chunk => {
+  buffer += chunk;
+  let end;
+  while ((end = buffer.indexOf('\\n')) >= 0) {
+    const message = JSON.parse(buffer.slice(0, end));
+    buffer = buffer.slice(end + 1);
+    if (message.id === undefined) continue;
+    const tool = name => ({ name, inputSchema: { type: 'object' } });
+    let result = { serverInfo: { name: 'fake', version: '${version}' } };
+    if (message.method === 'tools/list') {
+      if (docsOnly) result = { tools: [tool('SN-Docs-One')] };
+      else if (message.params.cursor) result = { tools: [tool('SN-Alpha')] };
+      else result = { tools: [tool('SN-Zeta'), tool('SN-Docs-One')], nextCursor: '2' };
+    }
+    process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: message.id, result }) + '\\n');
+  }
+});
+`;
 }
 
 function naturalLanguageSearchSchemaErrors(path, markdown) {
@@ -94,31 +119,26 @@ This procedure contains enough detail to satisfy the fixture validator.
 `;
 }
 
-describe('Happy Platform MCP v6.1.0 tool contract', () => {
-  test('contains exactly 60 unique tools and source metadata', () => {
-    expect(contract.schemaVersion).toBe(1);
+describe('Happy Platform MCP 7.3.1 tool contract', () => {
+  test('contains exactly 64 unique tools and source metadata', () => {
+    expect(contract.schemaVersion).toBe(2);
     expect(contract.package).toBe('happy-platform-mcp');
-    expect(contract.version).toBe('6.1.0');
-    expect(contract.source).toEqual(expect.objectContaining({
+    expect(contract.version).toBe('7.3.1');
+    expect(contract.source).toEqual({
       repository: 'Happy-Technologies-LLC/happy-platform-mcp',
-      files: expect.arrayContaining([
-        'src/mcp-server-consolidated.js',
-        'src/docs/tool-definitions.js',
-        'src/instance-tools.js',
-        'src/cicd-atf.js'
-      ])
-    }));
-    expect(contract.tools).toHaveLength(60);
-    expect(new Set(contract.tools).size).toBe(60);
-    expect(contract.tools).toContain('SN-Register-Instance');
-    expect(contract.tools.filter(name => name.startsWith('SN-Docs-'))).toHaveLength(5);
-    expect(contract.tools).toEqual(expect.arrayContaining([
-      'SN-Run-ATF-Test',
-      'SN-Run-ATF-Suite',
-      'SN-Get-CICD-Progress',
-      'SN-Get-ATF-Results',
-      'SN-Get-ATF-Test-Logs'
-    ]));
+      method: 'tools/list'
+    });
+    expect(contract.tools).toHaveLength(64);
+    expect(new Set(contract.tools).size).toBe(64);
+    expect(contract.docsOnlyTools).toEqual([
+      'SN-Docs-Families',
+      'SN-Docs-Get',
+      'SN-Docs-Search',
+      'SN-Docs-Status',
+      'SN-Docs-Sync',
+      'SN-Register-Instance'
+    ]);
+    expect(contract.tools).toEqual(expect.arrayContaining(contract.docsOnlyTools));
   });
 
   test('rejects an unsupported frontmatter MCP tool with path and name', () => {
@@ -225,50 +245,37 @@ Parameters:
     expect(contractErrors).toEqual([]);
   });
 
-  test('refresh script deterministically generates and checks a contract', async () => {
+  test('refresh script generates and checks a contract from a server tool list', async () => {
     const temporaryRoot = await mkdtemp(join(tmpdir(), 'mcp-contract-'));
     try {
-      const sourceRoot = join(temporaryRoot, 'mcp');
-      await mkdir(join(sourceRoot, 'src', 'docs'), { recursive: true });
-      await writeFile(join(sourceRoot, 'package.json'), JSON.stringify({ version: '6.1.0' }));
-      await writeFile(join(sourceRoot, 'src', 'mcp-server-consolidated.js'), "({ name: 'SN-Zeta' });\n({ name: 'SN-Alpha' });\n");
-      await writeFile(join(sourceRoot, 'src', 'docs', 'tool-definitions.js'), "({ name: 'SN-Docs-One' });\n");
-      await writeFile(join(sourceRoot, 'src', 'instance-tools.js'), "const TOOL_NAME = 'SN-Register-Instance';\n");
-      await writeFile(join(sourceRoot, 'src', 'cicd-atf.js'), "({ name: 'SN-Run-ATF-Test' });\n");
+      const server = join(temporaryRoot, 'server.cjs');
       const output = join(temporaryRoot, 'contract.json');
       const script = new URL('../scripts/refresh-mcp-tool-contract.mjs', import.meta.url);
+      const run = (...args) => spawnSync(
+        process.execPath,
+        [script.pathname, '--server', server, ...args],
+        { encoding: 'utf8' }
+      );
 
-      const refresh = spawnSync(process.execPath, [script.pathname, '--source', sourceRoot, '--output', output], { encoding: 'utf8' });
-      expect(refresh.status).toBe(0);
+      await writeFile(server, fakeMcpServer('7.3.1'));
+      expect(run('--output', output).status).toBe(0);
       const generated = JSON.parse(await readFile(output, 'utf8'));
-      expect(generated.tools).toEqual(['SN-Alpha', 'SN-Docs-One', 'SN-Register-Instance', 'SN-Run-ATF-Test', 'SN-Zeta']);
+      expect(generated.tools).toEqual(['SN-Alpha', 'SN-Docs-One', 'SN-Zeta']);
+      expect(generated.docsOnlyTools).toEqual(['SN-Docs-One']);
 
-      const check = spawnSync(process.execPath, [script.pathname, '--source', sourceRoot, '--output', output, '--check'], { encoding: 'utf8' });
-      expect(check.status).toBe(0);
+      expect(run('--output', output, '--check').status).toBe(0);
       await writeFile(output, '{}\n');
-      const stale = spawnSync(process.execPath, [script.pathname, '--source', sourceRoot, '--output', output, '--check'], { encoding: 'utf8' });
-      expect(stale.status).not.toBe(0);
+      expect(run('--output', output, '--check').status).not.toBe(0);
 
       const sentinel = '{"sentinel":true}\n';
       await writeFile(output, sentinel);
-      await writeFile(join(sourceRoot, 'package.json'), JSON.stringify({ version: '6.2.0' }));
-      const mismatch = spawnSync(process.execPath, [
-        script.pathname,
-        '--source', sourceRoot,
-        '--output', output,
-        '--expected-version', '6.1.0'
-      ], { encoding: 'utf8' });
-      expect(mismatch.status).not.toBe(0);
+      await writeFile(server, fakeMcpServer('7.4.0'));
+      expect(run('--output', output).status).not.toBe(0);
       expect(await readFile(output, 'utf8')).toBe(sentinel);
 
-      const versionedOutput = join(temporaryRoot, 'happy-platform-mcp-6.1.0.json');
+      const versionedOutput = join(temporaryRoot, 'happy-platform-mcp-7.3.1.json');
       await writeFile(versionedOutput, sentinel);
-      const filenameMismatch = spawnSync(process.execPath, [
-        script.pathname,
-        '--source', sourceRoot,
-        '--output', versionedOutput
-      ], { encoding: 'utf8' });
-      expect(filenameMismatch.status).not.toBe(0);
+      expect(run('--output', versionedOutput).status).not.toBe(0);
       expect(await readFile(versionedOutput, 'utf8')).toBe(sentinel);
     } finally {
       await rm(temporaryRoot, { recursive: true, force: true });

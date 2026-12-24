@@ -75,16 +75,34 @@ git push origin v<version>
 The two hashes printed by `git rev-parse` and `git rev-list` must match. Verify
 the pushed tag in the remote repository before continuing.
 
-## 3. Authenticate and publish the tagged artifact
+## 3. Publish from GitHub Actions
 
-Publish only while the clean worktree is still at the pushed tag:
+Pushing a `v*` tag starts `.github/workflows/publish.yml`. It stops if the tag
+is not `v` followed by the `package.json` version, runs the release gates, and
+then waits for the `release` environment. After approval it runs
+`npm publish --provenance --access public` through npm Trusted Publishing, so no
+npm token and no local `npm publish` are involved.
+
+Watch the run and check the registry:
 
 ```bash
-git describe --exact-match --tags HEAD
-npm whoami
-npm publish --access public
+gh run watch
 npm view happy-platform-skills version
 ```
+
+### One-time setup
+
+Do both before pushing the first tag that should publish.
+
+1. GitHub, repository **Settings → Environments**: create the environment
+   `release`, add the required reviewers, and limit deployments to tags matching
+   `v*`. If the environment does not exist, the first run creates it without any
+   protection.
+2. npmjs.com, package `happy-platform-skills` → **Settings → Trusted Publisher**:
+   choose GitHub Actions and enter organization `Happy-Technologies-LLC`,
+   repository `happy-platform-skills`, workflow filename `publish.yml`,
+   environment `release`, and allow `npm publish`. This needs a package owner
+   signed in with two-factor authentication.
 
 ## 4. Publish the legacy compatibility repair separately
 
