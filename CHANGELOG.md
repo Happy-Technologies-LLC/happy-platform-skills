@@ -52,7 +52,8 @@ All notable changes to Happy Platform Skills are documented here.
   `SN-Add-Work-Notes` calls on records other than incidents (now
   `SN-Update-Record`), date queries that `SN-Query-Table` and `SN-Aggregate`
   refuse (compound `ON...@` and `BETWEEN` operands, `gs.nowDateTime()`), `ON`
-  filters without date operands, which ServiceNow ignores, and
+  filters that lacked the date operands the operator needs (now explicit
+  cutoffs), and
   `order_by` on query and list tools, which 7.3.1 ignores (now `ORDERBY` in
   `query`). Each changed skill has a new patch version or higher.
 
