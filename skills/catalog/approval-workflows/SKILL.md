@@ -1,6 +1,6 @@
 ---
 name: approval-workflows
-version: 1.0.1
+version: 1.0.2
 description: Complete guide to configuring catalog approval rules, multi-level approvals, delegation, and escalation
 author: Happy Technologies LLC
 tags: [catalog, approval, workflow, sysapproval, service-catalog, itil]
@@ -109,7 +109,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sysapproval_approver
-  query: state=requested^due_date<javascript:gs.nowDateTime()
+  query: state=requested^due_date<javascript:gs.daysAgo(0)
   fields: sys_id,approver,sysapproval,due_date,source_table
   limit: 100
 ```

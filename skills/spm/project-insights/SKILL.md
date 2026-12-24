@@ -1,6 +1,6 @@
 ---
 name: project-insights
-version: 1.0.1
+version: 1.0.2
 description: Generate project health insights including schedule variance, resource utilization, risk indicators, milestone tracking, and executive dashboard summaries
 author: Happy Technologies LLC
 tags: [spm, project, insights, health, dashboard, schedule, resources, milestones, risk]
@@ -89,7 +89,7 @@ Query project tasks to identify overdue, at-risk, and on-track items.
 Tool: SN-Query-Table
 Parameters:
   table_name: pm_project_task
-  query: parent=[project_sys_id]^stateNOT IN3,4,7^end_date<javascript:gs.nowDateTime()
+  query: parent=[project_sys_id]^stateNOT IN3,4,7^end_date<javascript:gs.daysAgo(0)
   fields: sys_id,number,short_description,state,percent_complete,start_date,end_date,actual_start_date,actual_end_date,assigned_to,priority,milestone
   limit: 50
 ```
@@ -106,7 +106,7 @@ Query upcoming tasks due within the next 14 days:
 Tool: SN-Query-Table
 Parameters:
   table_name: pm_project_task
-  query: parent=[project_sys_id]^stateNOT IN3,4,7^end_date>=javascript:gs.nowDateTime()^end_date<=javascript:gs.daysAgoEnd(-14)
+  query: parent=[project_sys_id]^stateNOT IN3,4,7^end_date>=javascript:gs.daysAgo(0)^end_date<=javascript:gs.daysAgoEnd(-14)
   fields: sys_id,number,short_description,state,percent_complete,end_date,assigned_to,priority,milestone
   limit: 30
 ```
@@ -353,7 +353,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: pm_project_task
-  query: parent=[sys_id]^state=2^end_date<javascript:gs.nowDateTime()
+  query: parent=[sys_id]^state=2^end_date<javascript:gs.daysAgo(0)
   fields: number,short_description,end_date,assigned_to,priority
   limit: 10
 ```

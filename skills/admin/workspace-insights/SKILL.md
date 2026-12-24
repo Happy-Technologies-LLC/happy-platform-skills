@@ -1,6 +1,6 @@
 ---
 name: workspace-insights
-version: 1.0.1
+version: 1.0.2
 description: Workplace service delivery insights including space utilization, service request patterns, facility management metrics, and desk booking analytics
 author: Happy Technologies LLC
 tags: [admin, workplace, facilities, space-utilization, desk-booking, service-delivery, analytics, wsd]
@@ -398,7 +398,7 @@ TRENDS:
 Tool: SN-Query-Table
 Parameters:
   table_name: wsd_reservation
-  query: start_date>=javascript:gs.beginningOfLastMonth()^start_dateONLast month@javascript:gs.beginningOfLastMonth()@javascript:gs.endOfLastMonth()
+  query: start_date>=javascript:gs.beginningOfLastMonth()^start_date<=javascript:gs.endOfLastMonth()
   fields: space,user,start_date,state,no_show,space.space_type,space.floor.building
   limit: 5000
 ```

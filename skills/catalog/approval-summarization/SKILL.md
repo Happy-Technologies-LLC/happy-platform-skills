@@ -1,6 +1,6 @@
 ---
 name: approval-summarization
-version: 1.0.1
+version: 1.0.2
 description: Summarize approval requests with context including what is being requested, who is requesting, business justification, and similar past approvals
 author: Happy Technologies LLC
 tags: [catalog, approval, summarization, employee-experience, approver, request, context, decision-support]
@@ -11,7 +11,7 @@ tools:
     - SN-Get-Record
     - SN-Natural-Language-Search
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/sc_request
     - /api/now/table/sc_req_item
@@ -60,10 +60,9 @@ Query for all approvals awaiting action by a specific approver or group.
 Tool: SN-Query-Table
 Parameters:
   table_name: sysapproval_approver
-  query: approver=[approver_sys_id]^state=requested
+  query: approver=[approver_sys_id]^state=requested^ORDERBYsys_created_on
   fields: sys_id,sysapproval,sysapproval.number,sysapproval.short_description,sysapproval.sys_class_name,state,approver,group,sys_created_on,due_date,expected_start,comments
   limit: 25
-  order_by: sys_created_on
 ```
 
 **Using REST API:**
@@ -245,46 +244,47 @@ Compile all gathered context into a structured summary.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sysapproval_approver
   sys_id: [approval_sys_id]
-  work_notes: |
-    === APPROVAL SUMMARY ===
+  data:
+    comments: |
+      === APPROVAL SUMMARY ===
 
-    REQUEST: REQ0045123 / RITM0067890
-    ITEM: New Laptop Request - Performance Model (Dell Latitude 7640)
-    PRICE: $1,800.00
+      REQUEST: REQ0045123 / RITM0067890
+      ITEM: New Laptop Request - Performance Model (Dell Latitude 7640)
+      PRICE: $1,800.00
 
-    REQUESTER:
-    - Name: John Smith (john.smith@company.com)
-    - Title: Senior Software Engineer
-    - Department: Engineering
-    - Manager: Jane Doe
-    - Location: Building A, Floor 3
-    - VIP: No
+      REQUESTER:
+      - Name: John Smith (john.smith@company.com)
+      - Title: Senior Software Engineer
+      - Department: Engineering
+      - Manager: Jane Doe
+      - Location: Building A, Floor 3
+      - VIP: No
 
-    WHAT'S BEING REQUESTED:
-    - Laptop Model: Performance (Dell Latitude 7640)
-    - RAM: 32GB
-    - Storage: 1TB SSD
-    - Additional Software: Docker Desktop, IntelliJ IDEA
-    - Business Justification: "Current laptop is 4 years old and unable to run containerized development environments. Build times exceed 30 minutes affecting productivity."
-    - Replacing Existing: Yes (Asset Tag: LAP-2022-0456)
+      WHAT'S BEING REQUESTED:
+      - Laptop Model: Performance (Dell Latitude 7640)
+      - RAM: 32GB
+      - Storage: 1TB SSD
+      - Additional Software: Docker Desktop, IntelliJ IDEA
+      - Business Justification: "Current laptop is 4 years old and unable to run containerized development environments. Build times exceed 30 minutes affecting productivity."
+      - Replacing Existing: Yes (Asset Tag: LAP-2022-0456)
 
-    HISTORICAL CONTEXT:
-    - Same item ordered 47 times in last 6 months
-    - Approval rate: 94% (44 approved, 3 rejected)
-    - Engineering department: 18 orders (all approved)
-    - Recent approvals: 3 in last 30 days by IT Director
+      HISTORICAL CONTEXT:
+      - Same item ordered 47 times in last 6 months
+      - Approval rate: 94% (44 approved, 3 rejected)
+      - Engineering department: 18 orders (all approved)
+      - Recent approvals: 3 in last 30 days by IT Director
 
-    RISK ASSESSMENT:
-    - Cost: Within standard budget threshold ($2,500)
-    - Justification: Strong (productivity impact documented)
-    - Precedent: Consistent with approval history
-    - Compliance: Asset replacement documented
+      RISK ASSESSMENT:
+      - Cost: Within standard budget threshold ($2,500)
+      - Justification: Strong (productivity impact documented)
+      - Precedent: Consistent with approval history
+      - Compliance: Asset replacement documented
 
-    RECOMMENDATION SIGNAL: Approve
+      RECOMMENDATION SIGNAL: Approve
 ```
 
 ### Step 7: Batch Summarize Multiple Approvals
@@ -345,7 +345,7 @@ Parameters:
 | `SN-Get-Record` | Retrieve individual approval or request records |
 | `SN-Natural-Language-Search` | Find requests or items by description keywords |
 | `SN-Execute-Background-Script` | Batch analysis, historical patterns, digest generation |
-| `SN-Add-Work-Notes` | Post approval summaries to approval or request records |
+| `SN-Update-Record` | Post approval summaries to approval or request records |
 
 ### REST API Reference
 

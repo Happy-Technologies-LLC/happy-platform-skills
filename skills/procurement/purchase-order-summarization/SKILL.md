@@ -1,6 +1,6 @@
 ---
 name: purchase-order-summarization
-version: 1.0.1
+version: 1.0.2
 description: Summarize purchase orders with line items, delivery status, receipt tracking, budget impact analysis, and late delivery risk identification
 author: Happy Technologies LLC
 tags: [procurement, purchase-order, summarization, delivery-tracking, budget, receipt]
@@ -142,10 +142,9 @@ Query POs where expected delivery has passed but items remain unreceived.
 Tool: SN-Query-Table
 Parameters:
   table_name: proc_po
-  query: expected_delivery<javascript:gs.nowDateTime()^state=ordered^ORstate=partially_received
+  query: expected_delivery<javascript:gs.daysAgo(0)^state=ordered^ORstate=partially_received^ORDERBYexpected_delivery
   fields: sys_id,number,vendor,total_cost,expected_delivery,ordered_date,state
   limit: 50
-  order_by: expected_delivery
 ```
 
 For line-level risk assessment:
@@ -153,10 +152,9 @@ For line-level risk assessment:
 Tool: SN-Query-Table
 Parameters:
   table_name: proc_po_item
-  query: expected_delivery<javascript:gs.nowDateTime()^received_quantity<quantity^stateNOT INcancelled,received
+  query: expected_delivery<javascript:gs.daysAgo(0)^received_quantity<quantity^stateNOT INcancelled,received^ORDERBYexpected_delivery
   fields: sys_id,purchase_order,item_description,quantity,received_quantity,expected_delivery,state
   limit: 50
-  order_by: expected_delivery
 ```
 
 **Using REST API:**
@@ -324,7 +322,7 @@ ACTION: Contact TechSupply for updated ETA on remaining monitors.
 Tool: SN-Query-Table
 Parameters:
   table_name: proc_po
-  query: expected_delivery<javascript:gs.nowDateTime()^stateINordered,partially_received^ORDERBYexpected_delivery
+  query: expected_delivery<javascript:gs.daysAgo(0)^stateINordered,partially_received^ORDERBYexpected_delivery
   fields: number,vendor,total_cost,expected_delivery,state
   limit: 25
 ```

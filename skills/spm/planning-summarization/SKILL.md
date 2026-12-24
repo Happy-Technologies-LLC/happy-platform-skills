@@ -1,6 +1,6 @@
 ---
 name: planning-summarization
-version: 1.0.1
+version: 1.0.2
 description: Summarize planning items, demand records, and portfolio decisions with executive summaries for planning meetings including key metrics and recommendations
 author: Happy Technologies LLC
 tags: [spm, planning, demand, portfolio, summarization, executive, meetings, decisions]
@@ -225,7 +225,7 @@ Check active contracts that impact planning timelines or resource availability.
 Tool: SN-Query-Table
 Parameters:
   table_name: ast_contract
-  query: stateNOT IN-5,3,4^end_date>=javascript:gs.nowDateTime()^ORDERBYend_date
+  query: stateNOT IN-5,3,4^end_date>=javascript:gs.daysAgo(0)^ORDERBYend_date
   fields: sys_id,number,short_description,state,vendor,start_date,end_date,contract_value,renewal_date,contract_type
   limit: 15
 ```

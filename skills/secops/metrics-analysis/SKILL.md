@@ -1,6 +1,6 @@
 ---
 name: metrics-analysis
-version: 1.0.1
+version: 1.0.2
 description: Analyze security operations metrics including MTTD, MTTR, incident volume trends, false positive rates, and analyst workload distribution
 author: Happy Technologies LLC
 tags: [secops, metrics, mttd, mttr, kpi, analytics, performance, soc-metrics]
@@ -9,7 +9,7 @@ tools:
   mcp:
     - SN-Query-Table
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/sn_si_incident
     - /api/now/table/sn_si_task
@@ -57,7 +57,7 @@ Query incident counts by time period to establish volume trends.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: opened_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: opened_at>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,category,subcategory,priority,state,opened_at,resolved_at,closed_at,close_code,assignment_group
   limit: 1000
 ```
@@ -152,7 +152,7 @@ Calculate the percentage of incidents closed as false positives or non-incidents
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: closed_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)^close_code=false_positive
+  query: closed_at>=javascript:gs.daysAgoStart(30)^close_code=false_positive
   fields: sys_id,number,category,subcategory,assignment_group,closed_at
   limit: 500
 ```
@@ -161,7 +161,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: closed_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: closed_at>=javascript:gs.daysAgoStart(30)
   fields: sys_id
   limit: 1
 ```
@@ -184,7 +184,7 @@ Measure incident distribution across analysts and assignment groups.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: opened_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)^assigned_toISNOTEMPTY
+  query: opened_at>=javascript:gs.daysAgoStart(30)^assigned_toISNOTEMPTY
   fields: assigned_to,assignment_group,priority,state
   limit: 1000
 ```
@@ -205,7 +205,7 @@ Identify shifts in attack types over time by comparing category distributions.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: opened_atONLast 90 days@javascript:gs.daysAgoStart(90)@javascript:gs.daysAgoEnd(0)
+  query: opened_at>=javascript:gs.daysAgoStart(90)
   fields: sys_id,category,subcategory,priority,opened_at
   limit: 2000
 ```
@@ -228,7 +228,7 @@ Analyze how quickly security incident tasks are completed.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_task
-  query: closed_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: closed_at>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,short_description,state,priority,assigned_to,opened_at,closed_at,work_duration
   limit: 500
 ```
@@ -302,7 +302,7 @@ RECOMMENDATIONS:
 |------|---------|
 | SN-Query-Table | Retrieve incident and task records for metric calculation |
 | SN-Execute-Background-Script | Run server-side scripts for complex metric calculations |
-| SN-Add-Work-Notes | Document metrics findings on relevant records |
+| SN-Update-Record | Document metrics findings on relevant records |
 
 ## Best Practices
 

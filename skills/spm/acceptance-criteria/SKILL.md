@@ -1,6 +1,6 @@
 ---
 name: acceptance-criteria
-version: 1.0.1
+version: 1.0.2
 description: Generate comprehensive acceptance criteria for user stories and features using Given/When/Then format covering functional requirements, edge cases, and testable conditions
 author: Happy Technologies LLC
 tags: [spm, agile, acceptance-criteria, bdd, gherkin, testing, quality, user-stories]
@@ -196,7 +196,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: rm_story
   sys_id: [story_sys_id]
-  fields:
+  data:
     acceptance_criteria: |
       Scenario: Successful customer search by phone number
         Given I am logged in as a customer service representative
@@ -394,7 +394,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: rm_story
   sys_id: [story_sys_id]
-  fields:
+  data:
     acceptance_criteria: |
       Scenario: [Primary success scenario]
         Given [precondition]

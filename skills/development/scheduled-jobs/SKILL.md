@@ -1,6 +1,6 @@
 ---
 name: scheduled-jobs
-version: 1.0.1
+version: 1.0.2
 description: Comprehensive guide to creating and managing ServiceNow scheduled jobs - run frequencies, conditional execution, performance optimization, error handling, and debugging
 author: Happy Technologies LLC
 tags: [development, scheduled-jobs, automation, sys-trigger, batch-processing, sysauto-script, performance]
@@ -662,10 +662,9 @@ try {
 Tool: SN-Query-Table
 Parameters:
   table_name: syslog
-  query: source=Scheduled Job^sys_created_on>javascript:gs.hoursAgo(24)
+  query: source=Scheduled Job^sys_created_on>javascript:gs.hoursAgo(24)^ORDERBYDESCsys_created_on
   fields: message,level,sys_created_on
   limit: 100
-  orderByDesc: sys_created_on
 ```
 
 **Find Specific Job Logs:**
@@ -716,7 +715,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_trigger
-  query: next_action>javascript:gs.nowDateTime()^state=0
+  query: next_action>javascript:gs.daysAgo(0)^state=0
   fields: name,next_action,trigger_type,state
   limit: 50
 ```

@@ -1,6 +1,6 @@
 ---
 name: major-incident-email
-version: 1.0.1
+version: 1.0.2
 description: Generate major incident email communications including initial notification, status updates, resolution notification, and post-incident summaries for stakeholders
 author: Happy Technologies LLC
 tags: [itsm, incident, major-incident, email, communication, notification, stakeholder, p1]
@@ -10,7 +10,6 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Add-Comment
   rest:
     - /api/now/table/incident
@@ -361,17 +360,19 @@ Record all communications in the incident work notes for audit trail.
 
 **MCP Approach:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: incident
   sys_id: [INC_SYS_ID]
-  work_notes: |
-    === COMMUNICATION LOG ===
-    Type: [Initial Notification / Status Update #X / Resolution / PIR Summary]
-    Sent: [date/time]
-    Recipients: [list or groups]
-    Channel: Email
-    Subject: [email subject line]
-    Status: Sent successfully
+  data:
+    work_notes: |
+      === COMMUNICATION LOG ===
+      Type: [Initial Notification / Status Update #X / Resolution / PIR Summary]
+      Sent: [date/time]
+      Recipients: [list or groups]
+      Channel: Email
+      Subject: [email subject line]
+      Status: Sent successfully
 ```
 
 ### Step 10: Generate Executive-Specific Communication
@@ -407,7 +408,7 @@ Next Update: [time]
 | SN-Get-Record | Get incident details | Starting point for any communication |
 | SN-Query-Table | Retrieve CIs, timeline, groups | Gathering scope and context |
 | SN-Update-Record | Update incident with communication status | Tracking communications |
-| SN-Add-Work-Notes | Log sent communications | Audit trail |
+| SN-Update-Record | Log sent communications | Audit trail |
 | SN-Add-Comment | Post customer-visible updates | User-facing communications |
 
 ## Best Practices

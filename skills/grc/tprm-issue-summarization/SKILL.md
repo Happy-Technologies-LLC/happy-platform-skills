@@ -1,6 +1,6 @@
 ---
 name: tprm-issue-summarization
-version: 1.0.3
+version: 1.0.4
 description: Summarize Third-Party Risk Management issues including vendor risk exposure, assessment gaps, remediation status, and compliance impact across the TPRM lifecycle
 author: Happy Technologies LLC
 tags: [grc, tprm, vendor-risk, third-party, assessment, remediation, compliance, risk-exposure]
@@ -12,7 +12,7 @@ tools:
     - SN-Execute-Background-Script
     - SN-Discover-Table-Schema
     - SN-Get-Record
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/sn_tprm_assessment
     - /api/now/table/sn_tprm_issue
@@ -298,33 +298,34 @@ Parameters:
 
 **Post the summary as work notes:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_tprm_vendor_assessment
   sys_id: [vendor_assessment_sys_id]
-  work_notes: |
-    === TPRM ISSUE SUMMARY ===
-    Vendor: [vendor_name]
-    Report Date: [current_date]
-    Risk Tier: [tier]
+  data:
+    work_notes: |
+      === TPRM ISSUE SUMMARY ===
+      Vendor: [vendor_name]
+      Report Date: [current_date]
+      Risk Tier: [tier]
 
-    OPEN ISSUES: [count] ([critical] critical, [high] high)
-    OVERDUE ISSUES: [overdue_count]
+      OPEN ISSUES: [count] ([critical] critical, [high] high)
+      OVERDUE ISSUES: [overdue_count]
 
-    ASSESSMENT STATUS:
-    - Last Completed: [date]
-    - Next Due: [date]
-    - Coverage Gaps: [gap_details]
+      ASSESSMENT STATUS:
+      - Last Completed: [date]
+      - Next Due: [date]
+      - Coverage Gaps: [gap_details]
 
-    COMPLIANCE IMPACT:
-    - Regulatory Findings: [count]
-    - Affected Frameworks: [SOC 2, GDPR, HIPAA, etc.]
-    - Remediation Timeline: [estimated_completion]
+      COMPLIANCE IMPACT:
+      - Regulatory Findings: [count]
+      - Affected Frameworks: [SOC 2, GDPR, HIPAA, etc.]
+      - Remediation Timeline: [estimated_completion]
 
-    RECOMMENDED ACTIONS:
-    1. [action_1]
-    2. [action_2]
-    3. [action_3]
+      RECOMMENDED ACTIONS:
+      1. [action_1]
+      2. [action_2]
+      3. [action_3]
 ```
 
 ## Tool Usage
@@ -337,7 +338,7 @@ Parameters:
 | Query Vendor Assessments | SN-Query-Table | GET /api/now/table/sn_tprm_vendor_assessment |
 | Aggregate Analysis | SN-Execute-Background-Script | POST /sys.scripts.do |
 | Schema Discovery | SN-Discover-Table-Schema | GET /api/now/table/sys_dictionary |
-| Post Summary Notes | SN-Add-Work-Notes | PATCH /api/now/table/{table}/{sys_id} |
+| Post Summary Notes | SN-Update-Record | PATCH /api/now/table/{table}/{sys_id} |
 
 ## Best Practices
 

@@ -1,6 +1,6 @@
 ---
 name: feedback-summarization
-version: 1.0.1
+version: 1.0.2
 description: Summarize feedback from retrospectives, sprint reviews, and stakeholder surveys to identify themes and action items
 author: Happy Technologies LLC
 tags: [spm, feedback, retrospective, sprint-review, summarization, themes, action-items, agile, continuous-improvement]
@@ -12,7 +12,7 @@ tools:
     - SN-Natural-Language-Search
     - SN-Create-Record
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/rm_sprint
     - /api/now/table/rm_story
@@ -78,10 +78,9 @@ GET /api/now/table/rm_sprint?sysparm_query=release.product.sys_id=[product_sys_i
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_journal_field
-  query: name=rm_sprint^element=work_notes^element_id=[sprint_sys_id]
+  query: name=rm_sprint^element=work_notes^element_id=[sprint_sys_id]^ORDERBYDESCsys_created_on
   fields: value,sys_created_on,sys_created_by
   limit: 30
-  order_by: -sys_created_on
 ```
 
 ### Step 2: Collect Stakeholder Survey Responses
@@ -93,10 +92,9 @@ Gather assessment data from sprint review or stakeholder surveys.
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_assessment_instance
-  query: metric_type.nameLIKEsprint review^ORmetric_type.nameLIKEstakeholder^state=complete^taken_on>=javascript:gs.monthsAgoStart(3)
+  query: metric_type.nameLIKEsprint review^ORmetric_type.nameLIKEstakeholder^state=complete^taken_on>=javascript:gs.monthsAgoStart(3)^ORDERBYDESCtaken_on
   fields: sys_id,number,metric_type,user,user.department,taken_on,percent,state,trigger_id
   limit: 50
-  order_by: -taken_on
 ```
 
 **Get individual question responses:**
@@ -104,10 +102,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_assessment_instance_question
-  query: instance.metric_type.nameLIKEsprint review^instance.taken_on>=javascript:gs.monthsAgoStart(3)^metric.datatype=string^string_valueISNOTEMPTY
+  query: instance.metric_type.nameLIKEsprint review^instance.taken_on>=javascript:gs.monthsAgoStart(3)^metric.datatype=string^string_valueISNOTEMPTY^ORDERBYDESCinstance.taken_on
   fields: string_value,metric.name,metric.question,instance.taken_on,instance.user.name
   limit: 100
-  order_by: -instance.taken_on
 ```
 
 **Using REST API:**
@@ -256,7 +253,7 @@ Create trackable action items from identified themes.
 Tool: SN-Create-Record
 Parameters:
   table_name: rm_story
-  fields:
+  data:
     short_description: "Retro Action: Implement automated regression test suite for checkout flow"
     description: |
       ## Source
@@ -291,53 +288,54 @@ Compile all analysis into a comprehensive summary.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: rm_sprint
   sys_id: [current_sprint_sys_id]
-  work_notes: |
-    === FEEDBACK SUMMARY REPORT ===
-    Product: Customer Portal
-    Period: Sprints 23-25 (Feb 3 - Mar 14, 2026)
-    Sources: 3 sprint retros, 12 stakeholder surveys, 45 work note entries
+  data:
+    work_notes: |
+      === FEEDBACK SUMMARY REPORT ===
+      Product: Customer Portal
+      Period: Sprints 23-25 (Feb 3 - Mar 14, 2026)
+      Sources: 3 sprint retros, 12 stakeholder surveys, 45 work note entries
 
-    SPRINT PERFORMANCE TREND:
-    - Sprint 23: 34/40 pts completed (85% velocity)
-    - Sprint 24: 38/40 pts completed (95% velocity) - Improved
-    - Sprint 25: 32/45 pts completed (71% velocity) - Declined (scope increase)
+      SPRINT PERFORMANCE TREND:
+      - Sprint 23: 34/40 pts completed (85% velocity)
+      - Sprint 24: 38/40 pts completed (95% velocity) - Improved
+      - Sprint 25: 32/45 pts completed (71% velocity) - Declined (scope increase)
 
-    TOP THEMES (by frequency):
-    1. QUALITY (18 mentions) - Recurring defects in checkout flow, need for automated testing
-    2. WORKLOAD (14 mentions) - Scope creep in Sprint 25, team overloaded with support tickets
-    3. COMMUNICATION (11 mentions) - Stakeholder requirements changing mid-sprint
-    4. TOOLS (7 mentions) - CI/CD pipeline reliability issues causing deployment delays
-    5. POSITIVE (9 mentions) - Improved sprint planning, better story refinement
+      TOP THEMES (by frequency):
+      1. QUALITY (18 mentions) - Recurring defects in checkout flow, need for automated testing
+      2. WORKLOAD (14 mentions) - Scope creep in Sprint 25, team overloaded with support tickets
+      3. COMMUNICATION (11 mentions) - Stakeholder requirements changing mid-sprint
+      4. TOOLS (7 mentions) - CI/CD pipeline reliability issues causing deployment delays
+      5. POSITIVE (9 mentions) - Improved sprint planning, better story refinement
 
-    RECURRING ISSUES (appeared in 2+ sprints):
-    - Checkout regression bugs (Sprints 23, 24, 25)
-    - Mid-sprint scope changes (Sprints 24, 25)
-    - Environment instability (Sprints 23, 25)
+      RECURRING ISSUES (appeared in 2+ sprints):
+      - Checkout regression bugs (Sprints 23, 24, 25)
+      - Mid-sprint scope changes (Sprints 24, 25)
+      - Environment instability (Sprints 23, 25)
 
-    ACTION ITEMS GENERATED:
-    1. [P2] Create automated regression suite for checkout (8 pts) - Sprint 26
-    2. [P2] Implement change freeze policy for mid-sprint scope (3 pts) - Sprint 26
-    3. [P3] Investigate and stabilize CI/CD pipeline (5 pts) - Sprint 27
-    4. [P3] Establish support ticket rotation to protect sprint capacity (2 pts) - Sprint 26
+      ACTION ITEMS GENERATED:
+      1. [P2] Create automated regression suite for checkout (8 pts) - Sprint 26
+      2. [P2] Implement change freeze policy for mid-sprint scope (3 pts) - Sprint 26
+      3. [P3] Investigate and stabilize CI/CD pipeline (5 pts) - Sprint 27
+      4. [P3] Establish support ticket rotation to protect sprint capacity (2 pts) - Sprint 26
 
-    STAKEHOLDER SENTIMENT:
-    - Overall satisfaction: 72% (down from 78% last quarter)
-    - Key concern: "Delivery predictability has decreased"
-    - Key positive: "Quality of delivered features has improved"
+      STAKEHOLDER SENTIMENT:
+      - Overall satisfaction: 72% (down from 78% last quarter)
+      - Key concern: "Delivery predictability has decreased"
+      - Key positive: "Quality of delivered features has improved"
 
-    PREVIOUS ACTION ITEM STATUS:
-    - [DONE] Improve story refinement process - Completed Sprint 24
-    - [IN PROGRESS] Reduce meeting overhead - 50% reduction achieved
-    - [NOT STARTED] Cross-training initiative - Deferred to Q2
+      PREVIOUS ACTION ITEM STATUS:
+      - [DONE] Improve story refinement process - Completed Sprint 24
+      - [IN PROGRESS] Reduce meeting overhead - 50% reduction achieved
+      - [NOT STARTED] Cross-training initiative - Deferred to Q2
 
-    RECOMMENDATIONS:
-    1. Protect sprint scope with formal change request process
-    2. Invest in test automation to reduce manual regression effort
-    3. Address stakeholder concern about predictability with revised velocity baseline
+      RECOMMENDATIONS:
+      1. Protect sprint scope with formal change request process
+      2. Invest in test automation to reduce manual regression effort
+      3. Address stakeholder concern about predictability with revised velocity baseline
 ```
 
 ### Step 7: Track Action Items Across Sprints
@@ -349,10 +347,9 @@ Monitor resolution of feedback-generated action items.
 Tool: SN-Query-Table
 Parameters:
   table_name: rm_story
-  query: classification=Improvement^epic=[improvement_epic_sys_id]
+  query: classification=Improvement^epic=[improvement_epic_sys_id]^ORDERBYDESCsys_created_on
   fields: number,short_description,state,sprint,story_points,assigned_to,priority,sys_updated_on
   limit: 25
-  order_by: -sys_created_on
 ```
 
 **Using REST API:**
@@ -371,7 +368,7 @@ GET /api/now/table/rm_story?sysparm_query=classification=Improvement^epic=[impro
 | `SN-Natural-Language-Search` | Find feedback by keyword or topic description |
 | `SN-Create-Record` | Create action items as improvement stories |
 | `SN-Execute-Background-Script` | Aggregate metrics, categorize themes, batch analysis |
-| `SN-Add-Work-Notes` | Post summary reports to sprint or project records |
+| `SN-Update-Record` | Post summary reports to sprint or project records |
 
 ### REST API Reference
 

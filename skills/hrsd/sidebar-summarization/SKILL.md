@@ -1,6 +1,6 @@
 ---
 name: hrsd-sidebar-summarization
-version: 1.0.3
+version: 1.0.4
 description: Generate sidebar discussion summaries for HR cases with key decision points, stakeholder input, and next actions
 author: Happy Technologies LLC
 tags: [hrsd, summarization, sidebar, discussion, decisions, next-actions, hr-cases, collaboration]
@@ -11,7 +11,6 @@ tools:
     - SN-Get-Record
     - SN-Update-Record
     - SN-Natural-Language-Search
-    - SN-Add-Work-Notes
     - SN-Execute-Background-Script
   rest:
     - /api/now/table/sn_hr_core_case
@@ -247,26 +246,27 @@ Attach the generated summary as a work note for team visibility.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_hr_core_case
   sys_id: [case_sys_id]
-  work_notes: |
-    === SIDEBAR DISCUSSION SUMMARY ===
-    Generated: [current date/time]
+  data:
+    work_notes: |
+      === SIDEBAR DISCUSSION SUMMARY ===
+      Generated: [current date/time]
 
-    KEY DECISIONS:
-    1. [Decision summary]
-    2. [Decision summary]
+      KEY DECISIONS:
+      1. [Decision summary]
+      2. [Decision summary]
 
-    STAKEHOLDERS:
-    - [Name]: [Input summary]
+      STAKEHOLDERS:
+      - [Name]: [Input summary]
 
-    NEXT ACTIONS:
-    - [Pending action 1]
-    - [Pending action 2]
+      NEXT ACTIONS:
+      - [Pending action 1]
+      - [Pending action 2]
 
-    CASE AGE: [X] days | NOTES: [count] entries
+      CASE AGE: [X] days | NOTES: [count] entries
 ```
 
 ## Tool Usage
@@ -279,7 +279,7 @@ Parameters:
 | `SN-Query-Table` | Query journal entries, audit trail, related tasks |
 | `SN-Natural-Language-Search` | Natural language queries for case context |
 | `SN-Update-Record` | Update case with summary or state changes |
-| `SN-Add-Work-Notes` | Post the summary as a work note |
+| `SN-Update-Record` | Post the summary as a work note |
 | `SN-Execute-Background-Script` | Generate comprehensive summaries from multiple data sources |
 
 ### REST API Reference

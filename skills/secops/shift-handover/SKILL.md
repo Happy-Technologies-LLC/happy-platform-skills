@@ -1,6 +1,6 @@
 ---
 name: shift-handover
-version: 1.0.1
+version: 1.0.2
 description: Generate comprehensive shift handover content for SOC analysts including active incidents, pending tasks, escalations, and critical items needing attention
 author: Happy Technologies LLC
 tags: [secops, soc, shift-handover, operations, analyst, continuity]
@@ -9,7 +9,7 @@ tools:
   mcp:
     - SN-Query-Table
     - SN-Get-Record
-    - SN-Add-Work-Notes
+    - SN-Update-Record
     - SN-Natural-Language-Search
   rest:
     - /api/now/table/sn_si_incident
@@ -77,7 +77,7 @@ Filter incidents that were created or modified during the outgoing shift window 
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_si_incident
-  query: sys_updated_onONLast 8 hours@javascript:gs.hoursAgoStart(8)@javascript:gs.hoursAgoEnd(0)^active=true
+  query: sys_updated_on>=javascript:gs.hoursAgoStart(8)^active=true
   fields: sys_id,number,short_description,priority,state,category,assigned_to,sys_updated_on,opened_at
   limit: 50
 ```
@@ -115,7 +115,7 @@ Query the audit log for priority changes and escalations during the shift.
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: tablename=sn_si_incident^fieldname=priority^sys_created_onONLast 8 hours@javascript:gs.hoursAgoStart(8)@javascript:gs.hoursAgoEnd(0)
+  query: tablename=sn_si_incident^fieldname=priority^sys_created_on>=javascript:gs.hoursAgoStart(8)
   fields: documentkey,fieldname,oldvalue,newvalue,sys_created_on,user
   limit: 50
 ```
@@ -188,56 +188,57 @@ Assemble all collected information into a structured handover document.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_si_incident
   sys_id: [PRIMARY_INCIDENT_SYS_ID]
-  work_notes: |
-    === SOC SHIFT HANDOVER REPORT ===
-    Shift: Day Shift (06:00 - 14:00) | Date: 2026-03-19
-    Outgoing Analyst: J. Smith | Incoming Analyst: A. Johnson
+  data:
+    work_notes: |
+      === SOC SHIFT HANDOVER REPORT ===
+      Shift: Day Shift (06:00 - 14:00) | Date: 2026-03-19
+      Outgoing Analyst: J. Smith | Incoming Analyst: A. Johnson
 
-    ACTIVE INCIDENTS SUMMARY:
-    Total Active: 12 | Critical/P1: 2 | High/P2: 4 | Medium/P3: 5 | Low/P4: 1
+      ACTIVE INCIDENTS SUMMARY:
+      Total Active: 12 | Critical/P1: 2 | High/P2: 4 | Medium/P3: 5 | Low/P4: 1
 
-    CRITICAL INCIDENTS REQUIRING IMMEDIATE ATTENTION:
-    1. SIR0008901 (P1) - Active ransomware on FILESVR-03
-       Status: Containment in progress
-       Last Action: Isolated server from network, forensic image initiated
-       Next Steps: Complete forensic capture, begin malware analysis
-       Assigned: T. Williams
+      CRITICAL INCIDENTS REQUIRING IMMEDIATE ATTENTION:
+      1. SIR0008901 (P1) - Active ransomware on FILESVR-03
+         Status: Containment in progress
+         Last Action: Isolated server from network, forensic image initiated
+         Next Steps: Complete forensic capture, begin malware analysis
+         Assigned: T. Williams
 
-    2. SIR0008923 (P1) - Data exfiltration detected on DB-PROD-01
-       Status: Investigation
-       Last Action: Identified C2 communication to 198.51.100.45
-       Next Steps: Block C2 at firewall, assess data loss scope
-       Assigned: K. Chen
+      2. SIR0008923 (P1) - Data exfiltration detected on DB-PROD-01
+         Status: Investigation
+         Last Action: Identified C2 communication to 198.51.100.45
+         Next Steps: Block C2 at firewall, assess data loss scope
+         Assigned: K. Chen
 
-    NEW INCIDENTS THIS SHIFT:
-    - SIR0008950 (P3) - Phishing email reported by HR dept
-    - SIR0008951 (P2) - Unauthorized admin account created on AD
-    - SIR0008952 (P3) - Suspicious outbound DNS queries from WS-0456
+      NEW INCIDENTS THIS SHIFT:
+      - SIR0008950 (P3) - Phishing email reported by HR dept
+      - SIR0008951 (P2) - Unauthorized admin account created on AD
+      - SIR0008952 (P3) - Suspicious outbound DNS queries from WS-0456
 
-    ESCALATIONS DURING SHIFT:
-    - SIR0008923: Escalated P2 → P1 at 10:30 due to confirmed exfiltration
+      ESCALATIONS DURING SHIFT:
+      - SIR0008923: Escalated P2 → P1 at 10:30 due to confirmed exfiltration
 
-    STALLED INCIDENTS (no update >24h):
-    - SIR0008890 (P3) - Awaiting endpoint scan results from IT
-    - SIR0008875 (P3) - Pending vendor response on false positive
+      STALLED INCIDENTS (no update >24h):
+      - SIR0008890 (P3) - Awaiting endpoint scan results from IT
+      - SIR0008875 (P3) - Pending vendor response on false positive
 
-    PENDING TASKS:
-    - SITASK0012345: Collect memory dump from WS-0234 (Due: today)
-    - SITASK0012350: Review firewall logs for SIR0008923 (Due: today)
-    - SITASK0012355: Update IOC blocklist (Due: tomorrow)
+      PENDING TASKS:
+      - SITASK0012345: Collect memory dump from WS-0234 (Due: today)
+      - SITASK0012350: Review firewall logs for SIR0008923 (Due: today)
+      - SITASK0012355: Update IOC blocklist (Due: tomorrow)
 
-    HIGH-RISK VULNERABILITIES UNDER WATCH:
-    - CVE-2025-44123 (CVSS 9.8) on WEBSVR-01 - Exploit available, patch pending
-    - CVE-2025-33456 (CVSS 8.5) on DB-PROD-02 - Under investigation
+      HIGH-RISK VULNERABILITIES UNDER WATCH:
+      - CVE-2025-44123 (CVSS 9.8) on WEBSVR-01 - Exploit available, patch pending
+      - CVE-2025-33456 (CVSS 8.5) on DB-PROD-02 - Under investigation
 
-    NOTES FOR INCOMING TEAM:
-    - Management briefing scheduled for 15:00 on SIR0008923
-    - New Palo Alto IOC feed integration went live at 12:00 - monitor for issues
-    - Analyst M. Davis is OOO tomorrow - redistribute tasks
+      NOTES FOR INCOMING TEAM:
+      - Management briefing scheduled for 15:00 on SIR0008923
+      - New Palo Alto IOC feed integration went live at 12:00 - monitor for issues
+      - Analyst M. Davis is OOO tomorrow - redistribute tasks
 ```
 
 ## Tool Usage
@@ -246,7 +247,7 @@ Parameters:
 |------|---------|
 | SN-Query-Table | Retrieve active incidents, tasks, audit entries, and vulnerabilities |
 | SN-Get-Record | Get detailed information on specific high-priority incidents |
-| SN-Add-Work-Notes | Document the handover report on relevant incident records |
+| SN-Update-Record | Document the handover report on relevant incident records |
 | SN-Natural-Language-Search | Natural language queries for quick incident lookups |
 
 ## Best Practices

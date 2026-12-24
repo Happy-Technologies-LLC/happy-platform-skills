@@ -1,6 +1,6 @@
 ---
 name: executive-dashboard
-version: 1.0.1
+version: 1.0.2
 description: Executive KPI generation including MTTR, MTBF, resolution rates, and report data aggregation
 author: Happy Technologies LLC
 tags: [reporting, kpi, executive, metrics, mttr, mtbf, dashboard, analytics]
@@ -53,7 +53,7 @@ MTTR measures the average time from incident creation to resolution.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: state=6^resolved_atISNOTEMPTY^resolved_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: state=6^resolved_atISNOTEMPTY^resolved_at>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,sys_created_on,resolved_at,priority,category
   limit: 1000
 ```
@@ -93,10 +93,9 @@ MTBF measures reliability - average time between recurring incidents for the sam
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: cmdb_ciISNOTEMPTY^sys_created_onONLast 90 days@javascript:gs.daysAgoStart(90)@javascript:gs.daysAgoEnd(0)
+  query: cmdb_ciISNOTEMPTY^sys_created_on>=javascript:gs.daysAgoStart(90)^ORDERBYcmdb_ci^ORDERBYsys_created_on
   fields: sys_id,number,cmdb_ci,sys_created_on,category
   limit: 2000
-  order_by: cmdb_ci,sys_created_on
 ```
 
 **Calculate MTBF per CI:**
@@ -126,7 +125,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: state=6^resolved_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)^reassignment_count=0
+  query: state=6^resolved_at>=javascript:gs.daysAgoStart(30)^reassignment_count=0
   fields: sys_id,number
   limit: 1000
 ```
@@ -142,7 +141,7 @@ FCR Rate = (FCR Count / Total Resolved) * 100
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: reopen_count>0^sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: reopen_count>0^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,reopen_count
   limit: 500
 ```
@@ -159,7 +158,7 @@ Target: < 5%
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,priority,category,state
   limit: 5000
 ```
@@ -191,7 +190,7 @@ Backlog Metrics:
 Tool: SN-Query-Table
 Parameters:
   table_name: change_request
-  query: state=3^closed_atONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: state=3^closed_at>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,close_code,type
   limit: 500
 ```
@@ -216,7 +215,7 @@ Target: > 95%
 Tool: SN-Query-Table
 Parameters:
   table_name: problem
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,state,known_error,first_reported_by_task
   limit: 200
 ```
@@ -238,7 +237,7 @@ If using ServiceNow survey:
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_assessment_instance
-  query: metric_type.nameSTARTSWITHIncident^sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: metric_type.nameSTARTSWITHIncident^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,state,percent_answered
   limit: 500
 ```
@@ -341,7 +340,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,priority
   limit: 500
 ```
@@ -351,7 +350,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: resolved_atONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: resolved_at>=javascript:gs.daysAgoStart(7)
   fields: sys_id,sys_created_on,resolved_at,priority
   limit: 500
 ```
@@ -406,7 +405,7 @@ ITEMS REQUIRING ATTENTION:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,priority,category,state,reassignment_count,reopen_count,sys_created_on,resolved_at
   limit: 2000
 
@@ -414,7 +413,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: change_request
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,type,close_code,state
   limit: 500
 
@@ -422,7 +421,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: problem
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,state,known_error
   limit: 200
 ```

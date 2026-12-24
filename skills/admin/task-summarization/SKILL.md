@@ -1,6 +1,6 @@
 ---
 name: task-summarization
-version: 1.0.1
+version: 1.0.2
 description: Generate concise task summaries with status, timeline, blockers, SLA risk, and recommended next actions
 author: Happy Technologies LLC
 tags: [admin, task, summarization, handover, approvals, sla, operations]
@@ -10,7 +10,7 @@ tools:
     - SN-Get-Record
     - SN-Query-Table
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/task
     - /api/now/table/sys_journal_field
@@ -102,17 +102,18 @@ Store output where downstream stakeholders can reuse it.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: task
   sys_id: [task_sys_id]
-  work_notes: |
-    TASK SUMMARY
-    - Status:
-    - Latest update:
-    - SLA risk:
-    - Blockers:
-    - Next action:
+  data:
+    work_notes: |
+      TASK SUMMARY
+      - Status:
+      - Latest update:
+      - SLA risk:
+      - Blockers:
+      - Next action:
 ```
 
 ## Tool Usage
@@ -122,7 +123,7 @@ Parameters:
 | `SN-Get-Record` | Get canonical task context |
 | `SN-Query-Table` | Retrieve journals and SLA details |
 | `SN-Execute-Background-Script` | Build aggregated timelines for complex tasks |
-| `SN-Add-Work-Notes` | Persist summary in task history |
+| `SN-Update-Record` | Persist summary in task history |
 
 ## Best Practices
 

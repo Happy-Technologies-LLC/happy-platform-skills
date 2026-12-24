@@ -1,6 +1,6 @@
 ---
 name: predict-assignment
-version: 1.0.2
+version: 1.0.3
 description: Predict assignment group and category for incoming incidents using historical patterns, keyword analysis, and resolution data to accelerate routing
 author: Happy Technologies LLC
 tags: [itsm, incident, assignment, prediction, routing, pattern-matching, zero-touch, automation]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/incident
@@ -90,7 +89,7 @@ Find resolved incidents with similar descriptions to determine routing patterns.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: state=6^resolved_atONLast 180 days@javascript:gs.daysAgoStart(180)@javascript:gs.daysAgoEnd(0)^short_descriptionLIKE[primary_keyword]^assignment_groupISNOTEMPTY
+  query: state=6^resolved_at>=javascript:gs.daysAgoStart(180)^short_descriptionLIKE[primary_keyword]^assignment_groupISNOTEMPTY
   fields: sys_id,number,short_description,category,subcategory,assignment_group,resolved_by,resolve_time
   limit: 50
 ```
@@ -194,29 +193,31 @@ Content-Type: application/json
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === PREDICTIVE ASSIGNMENT ANALYSIS ===
-    Model: Keyword-Historical Pattern v1.0
+  data:
+    work_notes: |
+      === PREDICTIVE ASSIGNMENT ANALYSIS ===
+      Model: Keyword-Historical Pattern v1.0
 
-    Keywords Detected: "VPN", "disconnect", "remote"
-    Signal Category: Network / VPN
+      Keywords Detected: "VPN", "disconnect", "remote"
+      Signal Category: Network / VPN
 
-    Assignment Group Predictions:
-    1. Network Operations (score: 0.91, confidence: HIGH)
-       - 34/50 similar incidents resolved by this group
-       - 94% first-touch resolution rate
-       - Avg resolution: 2.1 hours
-    2. Infrastructure Team (score: 0.72, confidence: MEDIUM)
-    3. Service Desk L2 (score: 0.48, confidence: LOW)
+      Assignment Group Predictions:
+      1. Network Operations (score: 0.91, confidence: HIGH)
+         - 34/50 similar incidents resolved by this group
+         - 94% first-touch resolution rate
+         - Avg resolution: 2.1 hours
+      2. Infrastructure Team (score: 0.72, confidence: MEDIUM)
+      3. Service Desk L2 (score: 0.48, confidence: LOW)
 
-    Category Prediction: Network > VPN
-    Based on: 68% of similar incidents categorized as Network/VPN
+      Category Prediction: Network > VPN
+      Based on: 68% of similar incidents categorized as Network/VPN
 
-    Action Taken: Assigned to Network Operations (highest score)
-    Fallback: Infrastructure Team if reassigned within 30 minutes
+      Action Taken: Assigned to Network Operations (highest score)
+      Fallback: Infrastructure Team if reassigned within 30 minutes
 ```
 
 ### Step 9: Track Prediction Accuracy
@@ -228,7 +229,7 @@ Monitor reassignment rates to measure prediction quality:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: work_notesLIKEPREDICTIVE ASSIGNMENT^sys_updated_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: work_notesLIKEPREDICTIVE ASSIGNMENT^sys_updated_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,number,assignment_group,reassignment_count,state
   limit: 200
 ```
@@ -246,7 +247,7 @@ Key metrics to track:
 | `SN-Natural-Language-Search` | Find unassigned incidents in natural language | Initial candidate discovery |
 | `SN-Query-Table` | Query historical data, categories, groups | Pattern analysis and validation |
 | `SN-Update-Record` | Apply predicted assignment and category | Routing the incident |
-| `SN-Add-Work-Notes` | Document prediction rationale | Audit trail and transparency |
+| `SN-Update-Record` | Document prediction rationale | Audit trail and transparency |
 | `SN-Get-Table-Schema` | Discover incident and group fields | Setup and configuration |
 
 ## Best Practices

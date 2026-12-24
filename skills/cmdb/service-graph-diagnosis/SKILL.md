@@ -1,6 +1,6 @@
 ---
 name: service-graph-diagnosis
-version: 1.0.1
+version: 1.0.2
 description: Diagnose Service Graph Connector issues, validate discovery patterns, and troubleshoot service mapping data flow
 author: Happy Technologies LLC
 tags: [cmdb, service-graph, discovery, service-mapping, connector, integration, troubleshooting, data-flow]
@@ -63,10 +63,9 @@ Query the Service Graph Connector table to verify connector health.
 Tool: SN-Query-Table
 Parameters:
   table_name: svc_graph_connector
-  query: active=true
+  query: active=true^ORDERBYDESClast_run
   fields: sys_id,name,connector_type,state,last_run,last_run_status,schedule,data_source,error_message,total_records_processed,total_errors
   limit: 25
-  order_by: -last_run
 ```
 
 **Using REST API:**
@@ -137,10 +136,9 @@ GET /api/now/table/cmdb_identifier_entry?sysparm_query=active=true^applies_to=[c
 Tool: SN-Query-Table
 Parameters:
   table_name: cmdb_inst_duplicate
-  query: sys_created_on>=javascript:gs.daysAgoStart(7)
+  query: sys_created_on>=javascript:gs.daysAgoStart(7)^ORDERBYDESCsys_created_on
   fields: sys_id,duplicate_of,duplicate_of.name,ci,ci.name,ci.sys_class_name,rule_used,confidence,sys_created_on
   limit: 50
-  order_by: -sys_created_on
 ```
 
 ### Step 4: Diagnose Discovery Pattern Issues
@@ -152,10 +150,9 @@ Validate that discovery patterns are running and producing expected results.
 Tool: SN-Query-Table
 Parameters:
   table_name: discovery_status
-  query: sys_created_on>=javascript:gs.daysAgoStart(3)^state!=complete
+  query: sys_created_on>=javascript:gs.daysAgoStart(3)^state!=complete^ORDERBYDESCsys_created_on
   fields: sys_id,number,dname,state,phase,ip_address,cmdb_ci,error,sys_created_on,discover
   limit: 25
-  order_by: -sys_created_on
 ```
 
 **Using REST API:**
@@ -168,10 +165,9 @@ GET /api/now/table/discovery_status?sysparm_query=sys_created_on>=javascript:gs.
 Tool: SN-Query-Table
 Parameters:
   table_name: discovery_log
-  query: status=[discovery_status_sys_id]^levelINerror,warning
+  query: status=[discovery_status_sys_id]^levelINerror,warning^ORDERBYDESCsys_created_on
   fields: sys_id,level,message,source,sys_created_on
   limit: 50
-  order_by: -sys_created_on
 ```
 
 ### Step 5: Verify Service Mapping Integrity
@@ -183,10 +179,9 @@ Ensure that services are correctly mapped to their supporting CIs.
 Tool: SN-Query-Table
 Parameters:
   table_name: cmdb_ci_service
-  query: operational_status=1
+  query: operational_status=1^ORDERBYname
   fields: sys_id,name,operational_status,business_criticality,owned_by,support_group,used_for,service_status
   limit: 25
-  order_by: name
 ```
 
 **Check service-to-CI associations:**
@@ -278,7 +273,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: svc_graph_connector
   sys_id: [connector_sys_id]
-  fields:
+  data:
     state: ready
     error_message: ""
 ```

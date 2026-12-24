@@ -1,6 +1,6 @@
 ---
 name: supplier-lifecycle-operations
-version: 1.0.1
+version: 1.0.2
 description: Manage supplier onboarding, qualification, performance monitoring, and offboarding with auditable lifecycle controls
 author: Happy Technologies LLC
 tags: [procurement, supplier, lifecycle, onboarding, qualification, performance, offboarding]
@@ -11,7 +11,6 @@ tools:
     - SN-Get-Record
     - SN-Create-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/core_company
     - /api/now/table/ast_contract
@@ -56,7 +55,7 @@ Create or validate the supplier master profile.
 Tool: SN-Create-Record
 Parameters:
   table_name: core_company
-  fields:
+  data:
     name: "Example Supplier Pty Ltd"
     vendor: true
     vendor_type: "Strategic"
@@ -121,7 +120,7 @@ If supplier performance drops below policy thresholds, create a structured remed
 Tool: SN-Create-Record
 Parameters:
   table_name: task
-  fields:
+  data:
     short_description: "Supplier lifecycle review required"
     description: "Supplier exceeded risk thresholds. Evaluate remediation vs offboarding."
     priority: 2
@@ -139,7 +138,7 @@ Capture decision evidence and next steps in work notes, including owners and due
 | `SN-Get-Record` | Retrieve full supplier and contract context |
 | `SN-Create-Record` | Create lifecycle tasks and governance actions |
 | `SN-Update-Record` | Update supplier status and lifecycle stage |
-| `SN-Add-Work-Notes` | Record qualification and offboarding rationale |
+| `SN-Update-Record` | Record qualification and offboarding rationale |
 
 ## Best Practices
 

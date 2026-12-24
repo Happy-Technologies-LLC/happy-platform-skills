@@ -1,6 +1,6 @@
 ---
 name: notifications
-version: 1.0.0
+version: 1.0.1
 description: Complete guide to email notification development including events, templates, mail scripts, and delivery troubleshooting
 author: Happy Technologies LLC
 tags: [development, notifications, email, communication, events, templates, sms, push]
@@ -637,7 +637,7 @@ Parameters:
 |-----------|---------|
 | `priority=1^state!=6` | P1, not resolved |
 | `active=true^assigned_toISEMPTY` | Active, unassigned |
-| `sys_created_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()` | Created today |
+| `sys_created_on>=javascript:gs.beginningOfToday()` | Created today |
 | `priority.changes()=true` | Priority field changed |
 | `state.changesFrom(1)^state.changesTo(2)` | State changed from New to In Progress |
 
@@ -721,11 +721,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_email
-  query: type=send-ready^ORtype=sent^ORtype=send-error^sys_created_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()
+  query: type=send-ready^ORtype=sent^ORtype=send-error^sys_created_on>=javascript:gs.beginningOfToday()^ORDERBYsys_created_on^ORDERBYDESCtrue
   fields: sys_id,type,recipients,subject,sys_created_on,error,mailbox
   limit: 50
-  orderBy: sys_created_on
-  orderByDesc: true
 ```
 
 **Email Status Types:**
@@ -745,7 +743,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_email
-  query: type=send-error^sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: type=send-error^sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,recipients,subject,error,sys_created_on
   limit: 100
 ```
@@ -757,7 +755,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sysevent
-  query: name=x_custom.incident.escalated^sys_created_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()
+  query: name=x_custom.incident.escalated^sys_created_on>=javascript:gs.beginningOfToday()
   fields: sys_id,name,instance,parm1,parm2,state,sys_created_on
   limit: 50
 ```
@@ -814,7 +812,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_email
-  query: recipients=[test_email]^ORsubjectLIKE[incident_number]^sys_created_onONLast hour@javascript:gs.hoursAgoStart(1)@javascript:gs.hoursAgoEnd(0)
+  query: recipients=[test_email]^ORsubjectLIKE[incident_number]^sys_created_on>=javascript:gs.hoursAgoStart(1)
   fields: sys_id,type,recipients,subject,body,error
 ```
 

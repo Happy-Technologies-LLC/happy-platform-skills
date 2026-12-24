@@ -1,6 +1,6 @@
 ---
 name: change-risk-explanation
-version: 1.0.1
+version: 1.0.2
 description: Generate change request risk explanations analyzing change scope, affected CIs, historical change failure rates, and deployment window risks
 author: Happy Technologies LLC
 tags: [itsm, change, risk, assessment, explanation, ci, failure-rate, deployment, itil]
@@ -194,7 +194,7 @@ Evaluate the timing and window of the planned change.
 Tool: SN-Query-Table
 Parameters:
   table_name: change_request
-  query: planned_start_date>=javascript:gs.daysAgo(-7)^planned_start_dateONNext 7 days@javascript:gs.beginningOfToday()@javascript:gs.endOfNext(new GlideDateTime(), 7)^state!=closed^state!=canceled
+  query: planned_start_date>=javascript:gs.beginningOfToday()^planned_start_date<=javascript:gs.daysAgoEnd(-7)^state!=closed^state!=canceled
   fields: sys_id,number,short_description,planned_start_date,planned_end_date,cmdb_ci,conflict_status
   limit: 50
 ```

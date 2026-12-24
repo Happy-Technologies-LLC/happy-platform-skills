@@ -1,6 +1,6 @@
 ---
 name: audit-compliance
-version: 1.0.3
+version: 1.0.4
 description: Comprehensive audit trail analysis, user activity tracking, compliance reporting, and anomaly detection for ServiceNow environments
 author: Happy Technologies LLC
 tags: [security, audit, compliance, monitoring, anomaly-detection, soc, governance]
@@ -623,11 +623,9 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_audit
-  query: user=john.doe^sys_created_onONLast 30 days
+  query: user=john.doe^sys_created_onONLast 30 days^ORDERBYsys_created_on^ORDERBYDESCtrue
   fields: tablename,fieldname,oldvalue,newvalue,sys_created_on
   limit: 500
-  orderBy: sys_created_on
-  orderByDesc: true
 ```
 
 ## Related Skills

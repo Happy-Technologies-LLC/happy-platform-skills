@@ -1,6 +1,6 @@
 ---
 name: regulatory-alert-analysis
-version: 1.0.3
+version: 1.0.4
 description: Analyze regulatory alerts for business impact, identify affected policies, controls, and citations, and generate impact assessments with recommended actions for compliance teams
 author: Happy Technologies LLC
 tags: [grc, regulatory, alert, compliance, impact-assessment, citations, policy, regulatory-change]
@@ -331,7 +331,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_regulatory_change_task
-  fields:
+  data:
     short_description: "Update data privacy policies for GDPR amendment on AI processing"
     description: "Review and update all data privacy policies to address new GDPR requirements for AI-based data processing. Ensure updated policies reference new Article 22a requirements for algorithmic transparency."
     assigned_to: [compliance_manager_sys_id]
@@ -363,7 +363,7 @@ Content-Type: application/json
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_regulatory_change_task
-  fields:
+  data:
     short_description: "Reassess access controls for updated GDPR AI transparency requirements"
     description: "Evaluate existing access controls and data processing controls against new GDPR AI requirements. Design additional controls if gaps are identified. Update control testing procedures."
     assigned_to: [control_owner_sys_id]
@@ -382,7 +382,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_regulatory_alert
   sys_id: [alert_sys_id]
-  fields:
+  data:
     work_notes: |
       === IMPACT ASSESSMENT COMPLETED ===
       Assessment Date: 2026-03-19

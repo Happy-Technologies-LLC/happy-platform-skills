@@ -1,6 +1,6 @@
 ---
 name: csm-suggested-steps
-version: 1.0.4
+version: 1.0.5
 description: Generate suggested resolution steps for CSM cases based on product, issue type, and historical resolutions from similar cases
 author: Happy Technologies LLC
 tags: [csm, resolution, suggested-steps, agent-assist, case-resolution, recommendations, automation]
@@ -246,7 +246,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_customerservice_case
   sys_id: [case_sys_id]
-  fields:
+  data:
     work_notes: "[AI Suggested Steps] Based on 12 similar resolved cases:\n1. Verify account status (check lockout, email match)\n2. Clear browser session data\n3. Test portal access\n4. Check SSO configuration if persists\n5. Escalate to IAM team if unresolved\nRef: KB0034521, KB0034589\nConfidence: High | Avg resolution: 45 min"
 ```
 

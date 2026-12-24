@@ -29,8 +29,30 @@ All notable changes to Happy Platform Skills are documented here.
   documentation tools instead of how to build them.
 - `itsm/natural-language-queries` 1.1.0 and `development/fluent-sdk` 1.1.1:
   target 7.x.
+- The other admin, catalog, CMDB, development, ITSM, knowledge, reporting and
+  security skills that the server serves, plus `catalog/multi-turn-ordering` and
+  `catalog/catalog-item-generation`, now target 7.x, with descriptions that say
+  when to use each one. They teach `SN-Aggregate`, `SN-Upsert-Records`,
+  `SN-Bulk-Update`, `SN-Bulk-Delete` and the `SN-Catalog-*` tools.
 - A Related Skills entry may name a skill from another category by its name
   alone when that name is unique in the catalog.
+
+### Fixed
+
+- Parameters, table and field names, state values and queries that did not match
+  7.x or ServiceNow. Among them: priority is calculated, so writes to it are
+  ignored; problem `state` and `resolution_code` are read-only over the Table
+  API; `SN-Approve-Change` only sets the `approval` field; and `enforce_acl`
+  takes `REST_Endpoint` ACL sys_ids, not a boolean.
+- `security/acl-management` says that the record tools cannot write ACLs and not
+  to work around that, and `development/script-includes` warns that a public
+  `isPublic()` class is open to users who are not logged in.
+- Across the whole catalog: tool arguments that the 7.x schemas do not accept,
+  `SN-Add-Work-Notes` calls on records other than incidents (now
+  `SN-Update-Record`), date queries that `SN-Query-Table` and `SN-Aggregate`
+  refuse (compound `ON...@` and `BETWEEN` operands, `gs.nowDateTime()`), and
+  `order_by` on query and list tools, which 7.3.1 ignores (now `ORDERBY` in
+  `query`). Each changed skill has a new patch version or higher.
 
 ## 2.5.0 - 2026-10-26
 

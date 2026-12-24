@@ -1,6 +1,6 @@
 ---
 name: survey-analysis
-version: 1.0.1
+version: 1.0.2
 description: Analyze survey responses by aggregating scores, identifying trends, comparing across periods, and generating improvement recommendations
 author: Happy Technologies LLC
 tags: [reporting, survey, analysis, feedback, trends, assessment, satisfaction, metrics]
@@ -11,7 +11,7 @@ tools:
     - SN-Get-Record
     - SN-Natural-Language-Search
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/asmt_assessment_instance
     - /api/now/table/asmt_assessment_instance_question
@@ -60,10 +60,9 @@ Find the survey definition and understand its structure.
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_metric_definition
-  query: active=true^typeLIKEsurvey^ORtypeLIKEassessment
+  query: active=true^typeLIKEsurvey^ORtypeLIKEassessment^ORDERBYname
   fields: sys_id,name,description,type,category,state,evaluation_method,scale,number_of_responses
   limit: 20
-  order_by: name
 ```
 
 **Using REST API:**
@@ -76,10 +75,9 @@ GET /api/now/table/asmt_metric_definition?sysparm_query=active=true&sysparm_fiel
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_metric
-  query: metric_definition=[definition_sys_id]^active=true
+  query: metric_definition=[definition_sys_id]^active=true^ORDERBYorder
   fields: sys_id,name,question,datatype,weight,scale,min_value,max_value,order,category
   limit: 50
-  order_by: order
 ```
 
 ### Step 2: Retrieve Assessment Instances
@@ -91,10 +89,9 @@ Pull completed survey instances for analysis.
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_assessment_instance
-  query: metric_type=[definition_sys_id]^state=complete^taken_on>=javascript:gs.monthsAgoStart(3)
+  query: metric_type=[definition_sys_id]^state=complete^taken_on>=javascript:gs.monthsAgoStart(3)^ORDERBYDESCtaken_on
   fields: sys_id,number,metric_type,user,taken_on,percent,state,group,department,trigger_id
   limit: 100
-  order_by: -taken_on
 ```
 
 **Using REST API:**
@@ -282,10 +279,9 @@ Extract themes from open-ended survey responses.
 Tool: SN-Query-Table
 Parameters:
   table_name: asmt_assessment_instance_question
-  query: instance.metric_type=[definition_sys_id]^metric.datatype=string^string_valueISNOTEMPTY^instance.taken_on>=javascript:gs.monthsAgoStart(3)
+  query: instance.metric_type=[definition_sys_id]^metric.datatype=string^string_valueISNOTEMPTY^instance.taken_on>=javascript:gs.monthsAgoStart(3)^ORDERBYDESCinstance.taken_on
   fields: string_value,metric.name,instance.taken_on,instance.user.department
   limit: 100
-  order_by: -instance.taken_on
 ```
 
 **Using REST API:**
@@ -299,43 +295,44 @@ Compile findings into an actionable report.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
-  table_name: asmt_metric_definition
-  sys_id: [definition_sys_id]
-  work_notes: |
-    === SURVEY ANALYSIS REPORT ===
-    Survey: IT Service Satisfaction Q1 2026
-    Period: January - March 2026
-    Total Responses: 342
+  table_name: task
+  sys_id: [tracking_task_sys_id]
+  data:
+    work_notes: |
+      === SURVEY ANALYSIS REPORT ===
+      Survey: IT Service Satisfaction Q1 2026
+      Period: January - March 2026
+      Total Responses: 342
 
-    OVERALL SCORE: 78.4% (Previous quarter: 74.2%, +5.7%)
+      OVERALL SCORE: 78.4% (Previous quarter: 74.2%, +5.7%)
 
-    QUESTION BREAKDOWN:
-    1. Response Time Satisfaction: 72.3% (Low - needs attention)
-    2. Resolution Quality: 85.1% (Good)
-    3. Communication Clarity: 81.7% (Good)
-    4. Overall Experience: 74.5% (Below target of 80%)
+      QUESTION BREAKDOWN:
+      1. Response Time Satisfaction: 72.3% (Low - needs attention)
+      2. Resolution Quality: 85.1% (Good)
+      3. Communication Clarity: 81.7% (Good)
+      4. Overall Experience: 74.5% (Below target of 80%)
 
-    DEPARTMENT SEGMENTS:
-    - Engineering: 82.1% (Highest)
-    - Sales: 71.3% (Lowest - declined 8% from Q4)
-    - Marketing: 78.9% (Stable)
-    - Finance: 76.2% (Improved +4%)
+      DEPARTMENT SEGMENTS:
+      - Engineering: 82.1% (Highest)
+      - Sales: 71.3% (Lowest - declined 8% from Q4)
+      - Marketing: 78.9% (Stable)
+      - Finance: 76.2% (Improved +4%)
 
-    KEY THEMES FROM COMMENTS:
-    - Positive: Knowledge base improvements noted (23 mentions)
-    - Negative: Long wait times for priority 3 tickets (31 mentions)
-    - Negative: Inconsistent updates during resolution (18 mentions)
+      KEY THEMES FROM COMMENTS:
+      - Positive: Knowledge base improvements noted (23 mentions)
+      - Negative: Long wait times for priority 3 tickets (31 mentions)
+      - Negative: Inconsistent updates during resolution (18 mentions)
 
-    RECOMMENDATIONS:
-    1. Focus on P3 response times for Sales department (dedicated queue recommended)
-    2. Implement automated status updates every 4 hours for open tickets
-    3. Continue knowledge base investment (showing positive ROI)
-    4. Schedule targeted follow-up survey for Sales department
+      RECOMMENDATIONS:
+      1. Focus on P3 response times for Sales department (dedicated queue recommended)
+      2. Implement automated status updates every 4 hours for open tickets
+      3. Continue knowledge base investment (showing positive ROI)
+      4. Schedule targeted follow-up survey for Sales department
 
-    TREND: Improving (+5.7% QoQ)
-    RISK: Sales department declining - escalate to VP Sales
+      TREND: Improving (+5.7% QoQ)
+      RISK: Sales department declining - escalate to VP Sales
 ```
 
 ## Tool Usage
@@ -348,7 +345,7 @@ Parameters:
 | `SN-Get-Record` | Retrieve specific survey or assessment details |
 | `SN-Natural-Language-Search` | Find surveys by keyword or description |
 | `SN-Execute-Background-Script` | Complex aggregations, trend analysis, segmentation |
-| `SN-Add-Work-Notes` | Post analysis reports to survey or assessment records |
+| `SN-Update-Record` | Post analysis reports to survey or assessment records |
 
 ### REST API Reference
 

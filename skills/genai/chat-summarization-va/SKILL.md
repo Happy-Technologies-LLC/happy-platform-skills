@@ -1,6 +1,6 @@
 ---
 name: chat-summarization-va
-version: 1.0.1
+version: 1.0.2
 description: Summarize virtual agent chat sessions with topic classification, resolution status, handoff context, and actionable insights for agent productivity
 author: Happy Technologies LLC
 tags: [genai, virtual-agent, chat, summarization, topic-classification, handoff, conversation]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Table-Schema
   rest:
     - /api/now/table/sys_cs_topic
@@ -60,7 +59,7 @@ Query conversations by status, date range, or topic.
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_cs_conversation
-  query: sys_created_onONLast 24 hours@javascript:gs.daysAgoStart(1)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(1)
   fields: sys_id,number,topic,state,channel,opened_at,closed_at,close_reason,user,queue_time,handle_time,assigned_to
   limit: 50
 ```
@@ -75,7 +74,7 @@ For escalated conversations specifically:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_cs_conversation
-  query: close_reason=escalated^sys_created_onONLast 24 hours@javascript:gs.daysAgoStart(1)@javascript:gs.daysAgoEnd(0)
+  query: close_reason=escalated^sys_created_on>=javascript:gs.daysAgoStart(1)
   fields: sys_id,number,topic,state,channel,opened_at,closed_at,close_reason,user
   limit: 50
 ```
@@ -245,7 +244,7 @@ Summarize patterns across multiple conversations for reporting:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_cs_conversation
-  query: sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,topic,close_reason,handle_time,queue_time
   limit: 500
 ```
@@ -268,7 +267,7 @@ Produce aggregate metrics:
 | `SN-Query-Table` | Retrieve conversations, messages, context, topics | Core data gathering |
 | `SN-Natural-Language-Search` | Find conversations by natural language criteria | Ad-hoc investigation |
 | `SN-Update-Record` | Store summaries on conversation records | Persisting results |
-| `SN-Add-Work-Notes` | Document summaries as work notes | Audit trail |
+| `SN-Update-Record` | Document summaries as work notes | Audit trail |
 | `SN-Get-Table-Schema` | Discover conversation table structures | Setup and exploration |
 
 ## Best Practices

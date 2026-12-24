@@ -1,6 +1,6 @@
 ---
 name: case-summarization-approvals
-version: 1.0.1
+version: 1.0.2
 description: Summarize HR cases, service requests, and requested items for approvers with business justification, cost impact, approval history context, and policy compliance information
 author: Happy Technologies LLC
 tags: [hrsd, approvals, case-summarization, business-justification, cost-impact, approval-history, compliance]
@@ -10,7 +10,7 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Natural-Language-Search
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/sn_hr_core_case
     - /api/now/table/sysapproval_approver
@@ -279,11 +279,12 @@ Optionally attach the summary as a work note on the approval or source record.
 
 **MCP Approach:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sysapproval_approver
   sys_id: <approval_sys_id>
-  work_notes: "[AI-Generated Approval Summary]\n<compiled summary>"
+  data:
+    comments: "[AI-Generated Approval Summary]\n<compiled summary>"
 ```
 
 ## Tool Usage
@@ -293,7 +294,7 @@ Parameters:
 | SN-Query-Table | Fetch approvals, requests, profiles, history | Primary data gathering |
 | SN-Get-Record | Retrieve single source record details | Detailed record inspection |
 | SN-Natural-Language-Search | Find related requests or cases by description | Pattern matching for similar items |
-| SN-Add-Work-Notes | Attach summary to approval record | Documentation and audit trail |
+| SN-Update-Record | Attach summary to approval record | Documentation and audit trail |
 
 ## Best Practices
 

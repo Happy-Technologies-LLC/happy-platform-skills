@@ -1,6 +1,6 @@
 ---
 name: trend-analysis
-version: 1.0.2
+version: 1.0.3
 description: Incident volume trends, category distribution, seasonal patterns, and predictive indicators
 author: Happy Technologies LLC
 tags: [reporting, trends, analytics, forecasting, patterns, capacity, planning]
@@ -52,7 +52,7 @@ Query historical data to establish baselines for comparison.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 90 days@javascript:gs.daysAgoStart(90)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(90)
   fields: sys_id,number,sys_created_on,priority,category,state,assignment_group
   limit: 5000
 ```
@@ -96,7 +96,7 @@ Query incidents for specific date ranges:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onON2024-01-15@javascript:gs.dateGenerate('2024-01-15','00:00:00')@javascript:gs.dateGenerate('2024-01-15','23:59:59')
+  query: sys_created_on>=2024-01-15 00:00:00^sys_created_on<=2024-01-15 23:59:59
   fields: sys_id
   limit: 500
 ```
@@ -110,7 +110,7 @@ Compare week-over-week to identify trends.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,priority,category
   limit: 1000
 ```
@@ -120,7 +120,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 7 days@javascript:gs.daysAgoStart(14)@javascript:gs.daysAgoEnd(7)
+  query: sys_created_on>=javascript:gs.daysAgoStart(14)^sys_created_on<=javascript:gs.daysAgoEnd(7)
   fields: sys_id,priority,category
   limit: 1000
 ```
@@ -142,7 +142,7 @@ Track how incident categories change over time.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,category
   limit: 2000
 ```
@@ -168,7 +168,7 @@ Monitor priority distribution changes.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,priority,sys_created_on
   limit: 2000
 ```
@@ -189,7 +189,7 @@ Identify which days see highest incident volume.
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 90 days@javascript:gs.daysAgoStart(90)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(90)
   fields: sys_id,sys_created_on
   limit: 5000
 ```
@@ -252,7 +252,7 @@ For each month, query:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onON2024-01-01@javascript:gs.dateGenerate('2024-01-01','00:00:00')@javascript:gs.dateGenerate('2024-01-31','23:59:59')
+  query: sys_created_on>=2024-01-01 00:00:00^sys_created_on<=2024-01-31 23:59:59
   fields: sys_id
   limit: 2000
 ```
@@ -277,7 +277,7 @@ High change volume often precedes incident spikes.
 Tool: SN-Query-Table
 Parameters:
   table_name: change_request
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,type,cmdb_ci
   limit: 500
 ```
@@ -287,7 +287,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: problem
-  query: sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,category,first_reported_by_task
   limit: 100
 ```
@@ -321,7 +321,7 @@ If daily count exceeds threshold, investigate:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()^ORDERBYcategory
+  query: sys_created_on>=javascript:gs.beginningOfToday()^ORDERBYcategory
   fields: sys_id,category,short_description,cmdb_ci
   limit: 100
 ```
@@ -399,7 +399,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 7 days@javascript:gs.daysAgoStart(7)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(7)
   fields: sys_id,priority,category,sys_created_on
   limit: 500
 
@@ -407,7 +407,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 7 days@javascript:gs.daysAgoStart(14)@javascript:gs.daysAgoEnd(7)
+  query: sys_created_on>=javascript:gs.daysAgoStart(14)^sys_created_on<=javascript:gs.daysAgoEnd(7)
   fields: sys_id,priority,category,sys_created_on
   limit: 500
 
@@ -415,7 +415,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onON2023-01-15@javascript:gs.dateGenerate('2023-01-15','00:00:00')@javascript:gs.dateGenerate('2023-01-21','23:59:59')
+  query: sys_created_on>=2023-01-15 00:00:00^sys_created_on<=2023-01-21 23:59:59
   fields: sys_id,priority,category
   limit: 500
 ```
@@ -478,7 +478,7 @@ Confidence: Medium (upcoming holiday may reduce volume)
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: sys_created_onONLast 365 days@javascript:gs.daysAgoStart(365)@javascript:gs.daysAgoEnd(0)
+  query: sys_created_on>=javascript:gs.daysAgoStart(365)
   fields: sys_id,sys_created_on,priority
   limit: 10000
 ```
@@ -545,7 +545,7 @@ Recommendation: Hire 1 contractor for April-May to cover ERP risk
 Tool: SN-Query-Table
 Parameters:
   table_name: incident
-  query: category=Software^sys_created_onONLast 30 days@javascript:gs.daysAgoStart(30)@javascript:gs.daysAgoEnd(0)
+  query: category=Software^sys_created_on>=javascript:gs.daysAgoStart(30)
   fields: sys_id,short_description,cmdb_ci,subcategory,assignment_group,sys_created_on
   limit: 500
 ```

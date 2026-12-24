@@ -1,6 +1,6 @@
 ---
 name: hrsd-chat-reply-recommendation
-version: 1.0.4
+version: 1.0.5
 description: Generate recommended replies for HR agents handling employee inquiries via chat, considering HR policies, case history, and confidentiality requirements
 author: Happy Technologies LLC
 tags: [hrsd, chat, reply, recommendation, agent-assist, hr-policy, confidentiality]
@@ -10,7 +10,7 @@ tools:
     - SN-Query-Table
     - SN-Natural-Language-Search
     - SN-Get-Record
-    - SN-Add-Work-Notes
+    - SN-Update-Record
   rest:
     - /api/now/table/sn_hr_core_case
     - /api/now/table/sn_hr_core_task
@@ -219,11 +219,12 @@ Document the recommended reply in the case work notes for audit purposes.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_hr_core_case
   sys_id: [case_sys_id]
-  work_notes: "Chat reply recommendation generated. Topic: Benefits Enrollment. KB referenced: KB0045123. Confidentiality level: Standard."
+  data:
+    work_notes: "Chat reply recommendation generated. Topic: Benefits Enrollment. KB referenced: KB0045123. Confidentiality level: Standard."
 ```
 
 ## Tool Usage
@@ -235,7 +236,7 @@ Parameters:
 | `SN-Query-Table` | Retrieve conversations, messages, cases, profiles, KB articles |
 | `SN-Natural-Language-Search` | Natural language search for relevant knowledge articles |
 | `SN-Get-Record` | Fetch a single record by sys_id for detailed review |
-| `SN-Add-Work-Notes` | Log recommendation details on the case record |
+| `SN-Update-Record` | Log recommendation details on the case record |
 
 ### REST API Reference
 

@@ -1,6 +1,6 @@
 ---
 name: control-objective-management
-version: 1.0.3
+version: 1.0.4
 description: Manage control objectives including creation, assessment, effectiveness evaluation, regulatory mapping, and gap identification across SOX, GDPR, and HIPAA frameworks
 author: Happy Technologies LLC
 tags: [grc, compliance, control-objective, sox, gdpr, hipaa, control-gap, effectiveness]
@@ -94,7 +94,7 @@ GET /api/now/table/sn_compliance_control_objective?sysparm_query=active=true^ORD
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_compliance_control_objective
-  fields:
+  data:
     short_description: "Ensure access to personal data is restricted to authorized personnel"
     description: "Control objective to verify that access controls are in place to restrict personal data access per GDPR Article 25 and Article 32 requirements. Includes role-based access, least privilege enforcement, and periodic access reviews."
     owner: [owner_sys_id]
@@ -338,7 +338,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sn_compliance_control_objective
   sys_id: [objective_sys_id]
-  fields:
+  data:
     effectiveness: effective
     work_notes: |
       === CONTROL EFFECTIVENESS ASSESSMENT ===
@@ -373,7 +373,7 @@ Content-Type: application/json
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_compliance_task
-  fields:
+  data:
     short_description: "Design controls for unaddressed control objective CO0001456"
     description: "Control objective CO0001456 has no implementing controls. Design and implement at least one preventive and one detective control. Map to GDPR Article 32 requirements for data processing security."
     assigned_to: [control_owner_sys_id]

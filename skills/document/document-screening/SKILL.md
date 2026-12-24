@@ -1,6 +1,6 @@
 ---
 name: document-screening
-version: 1.0.1
+version: 1.0.2
 description: Screen inbound documents for completeness, policy risk, and routing readiness before extraction or case workflows
 author: Happy Technologies LLC
 tags: [document, screening, intake, triage, compliance, routing, risk]
@@ -11,7 +11,6 @@ tools:
     - SN-Get-Record
     - SN-Create-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/sys_attachment
     - /api/now/table/sn_doc_template
@@ -55,10 +54,9 @@ Collect newly submitted documents and classify by source, type, and priority.
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_attachment
-  query: sys_created_on>=javascript:gs.hoursAgoStart(24)^table_nameISNOTEMPTY
+  query: sys_created_on>=javascript:gs.hoursAgoStart(24)^table_nameISNOTEMPTY^ORDERBYsys_created_on
   fields: sys_id,file_name,content_type,size_bytes,table_name,table_sys_id,sys_created_on,sys_created_by
   limit: 100
-  order_by: sys_created_on
 ```
 
 **Using REST API:**
@@ -107,7 +105,7 @@ Set one of three outcomes:
 Tool: SN-Create-Record
 Parameters:
   table_name: task
-  fields:
+  data:
     short_description: "Document screening failed: missing required evidence"
     description: "File [file_name] failed screening checks. Review checklist and resubmit."
     priority: 3
@@ -126,7 +124,7 @@ Document the screening rationale and the exact routing decision.
 | `SN-Get-Record` | Inspect source record context for submitted documents |
 | `SN-Create-Record` | Create remediation tasks for failed screenings |
 | `SN-Update-Record` | Update screening status and routing fields |
-| `SN-Add-Work-Notes` | Persist decision rationale for auditability |
+| `SN-Update-Record` | Persist decision rationale for auditability |
 
 ## Best Practices
 

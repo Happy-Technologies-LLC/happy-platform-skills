@@ -1,6 +1,6 @@
 ---
 name: content-recommendation
-version: 1.0.2
+version: 1.0.3
 description: Recommend relevant knowledge articles based on incident or case context by matching keywords, categories, and historical resolution patterns to surface the most useful articles
 author: Happy Technologies LLC
 tags: [knowledge, recommendation, incident, case, search, matching, knowledge-management]
@@ -10,7 +10,6 @@ tools:
     - SN-Query-Table
     - SN-Natural-Language-Search
     - SN-Update-Record
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/kb_knowledge
     - /api/now/table/kb_knowledge_base
@@ -220,28 +219,30 @@ When several articles are relevant, add work notes listing all recommendations w
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === KNOWLEDGE RECOMMENDATIONS ===
-    Based on: INC0012345 "VPN connection timeout when connecting remotely"
+  data:
+    work_notes: |
+      === KNOWLEDGE RECOMMENDATIONS ===
+      Based on: INC0012345 "VPN connection timeout when connecting remotely"
 
-    1. KB0010100 - "VPN Connection Timeout Troubleshooting" (Score: 4.5/5)
-       - Category match: Network/VPN
-       - Used in 12 similar resolved incidents
-       - Rating: 4.2/5, 890 views
-       - RECOMMENDED: Primary article
+      1. KB0010100 - "VPN Connection Timeout Troubleshooting" (Score: 4.5/5)
+         - Category match: Network/VPN
+         - Used in 12 similar resolved incidents
+         - Rating: 4.2/5, 890 views
+         - RECOMMENDED: Primary article
 
-    2. KB0010200 - "Corporate Network Access Guide" (Score: 3.2/5)
-       - Keyword match: "corporate network", "connection"
-       - Rating: 3.8/5, 456 views
-       - SUPPLEMENTARY: General reference
+      2. KB0010200 - "Corporate Network Access Guide" (Score: 3.2/5)
+         - Keyword match: "corporate network", "connection"
+         - Rating: 3.8/5, 456 views
+         - SUPPLEMENTARY: General reference
 
-    3. KB0010300 - "VPN Client Installation" (Score: 2.1/5)
-       - Partial category match
-       - May be relevant if client reinstallation needed
-       - SITUATIONAL: Only if client is corrupt
+      3. KB0010300 - "VPN Client Installation" (Score: 2.1/5)
+         - Partial category match
+         - May be relevant if client reinstallation needed
+         - SITUATIONAL: Only if client is corrupt
 ```
 
 ## Tool Usage
@@ -253,7 +254,7 @@ Parameters:
 | `SN-Query-Table` | Structured queries for incidents, articles, usage data |
 | `SN-Natural-Language-Search` | Natural language search for topic-based article discovery |
 | `SN-Update-Record` | Attach recommended articles to incidents/cases |
-| `SN-Add-Work-Notes` | Document recommendation rationale |
+| `SN-Update-Record` | Document recommendation rationale |
 
 ### REST API Reference
 

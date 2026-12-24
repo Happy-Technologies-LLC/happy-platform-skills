@@ -1,6 +1,6 @@
 ---
 name: post-incident-analysis
-version: 1.0.2
+version: 1.0.3
 description: Conduct post-incident review for closed security incidents including timeline reconstruction, detection/response gap analysis, and lessons-learned documentation
 author: Happy Technologies LLC
 tags: [secops, post-incident, review, lessons-learned, timeline, gap-analysis, pir]
@@ -9,7 +9,6 @@ tools:
   mcp:
     - SN-Query-Table
     - SN-Get-Record
-    - SN-Add-Work-Notes
     - SN-Update-Record
     - SN-Execute-Background-Script
   rest:
@@ -194,69 +193,70 @@ Compute key performance indicators from the incident timeline.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_si_incident
   sys_id: [INCIDENT_SYS_ID]
-  work_notes: |
-    === POST-INCIDENT ANALYSIS REPORT ===
-    Incident: SIR0008901 | Analyst: J. Smith | Review Date: 2026-03-19
+  data:
+    work_notes: |
+      === POST-INCIDENT ANALYSIS REPORT ===
+      Incident: SIR0008901 | Analyst: J. Smith | Review Date: 2026-03-19
 
-    EXECUTIVE SUMMARY:
-    Ransomware incident affecting file server FILESVR-03. Initial access
-    via phishing email delivered to user in Finance department. Malware
-    propagated to shared drives before containment. No data exfiltration
-    confirmed. Full recovery from backups completed.
+      EXECUTIVE SUMMARY:
+      Ransomware incident affecting file server FILESVR-03. Initial access
+      via phishing email delivered to user in Finance department. Malware
+      propagated to shared drives before containment. No data exfiltration
+      confirmed. Full recovery from backups completed.
 
-    TIMELINE RECONSTRUCTION:
-    2026-03-10 08:15 - Phishing email received by user (first observable)
-    2026-03-10 08:22 - User clicked malicious link and downloaded payload
-    2026-03-10 08:45 - Malware executed, began encrypting local files
-    2026-03-10 09:30 - Encryption spread to mapped network drives
-    2026-03-10 10:15 - Help desk ticket opened by affected user
-    2026-03-10 10:30 - Security incident created (SIR0008901)
-    2026-03-10 10:45 - Triage complete, escalated to P1
-    2026-03-10 11:00 - Server isolated from network (containment)
-    2026-03-10 14:00 - Malware sample identified, IOCs extracted
-    2026-03-11 09:00 - Full forensic analysis complete
-    2026-03-12 16:00 - Server rebuilt and restored from backup
-    2026-03-13 10:00 - Incident resolved and closed
+      TIMELINE RECONSTRUCTION:
+      2026-03-10 08:15 - Phishing email received by user (first observable)
+      2026-03-10 08:22 - User clicked malicious link and downloaded payload
+      2026-03-10 08:45 - Malware executed, began encrypting local files
+      2026-03-10 09:30 - Encryption spread to mapped network drives
+      2026-03-10 10:15 - Help desk ticket opened by affected user
+      2026-03-10 10:30 - Security incident created (SIR0008901)
+      2026-03-10 10:45 - Triage complete, escalated to P1
+      2026-03-10 11:00 - Server isolated from network (containment)
+      2026-03-10 14:00 - Malware sample identified, IOCs extracted
+      2026-03-11 09:00 - Full forensic analysis complete
+      2026-03-12 16:00 - Server rebuilt and restored from backup
+      2026-03-13 10:00 - Incident resolved and closed
 
-    RESPONSE METRICS:
-    Time to Detect: 2h 15m (email received → incident created)
-    Time to Triage: 15m
-    Time to Contain: 30m (from triage)
-    Time to Eradicate: 1d 3h
-    Time to Resolve: 3d 1h 30m
-    Reassignments: 1
-    Escalations: 1 (P3 → P1)
+      RESPONSE METRICS:
+      Time to Detect: 2h 15m (email received → incident created)
+      Time to Triage: 15m
+      Time to Contain: 30m (from triage)
+      Time to Eradicate: 1d 3h
+      Time to Resolve: 3d 1h 30m
+      Reassignments: 1
+      Escalations: 1 (P3 → P1)
 
-    DETECTION GAP ANALYSIS:
-    - Email gateway did not flag the phishing email (new domain, no reputation data)
-    - EDR agent on workstation was running outdated signatures (3 days old)
-    - Network-based detection triggered 45 minutes after execution
-    - No UEBA alert for anomalous file access patterns
+      DETECTION GAP ANALYSIS:
+      - Email gateway did not flag the phishing email (new domain, no reputation data)
+      - EDR agent on workstation was running outdated signatures (3 days old)
+      - Network-based detection triggered 45 minutes after execution
+      - No UEBA alert for anomalous file access patterns
 
-    ROOT CAUSE:
-    Primary: Spear-phishing email bypassed email security controls
-    Contributing: EDR signature update delay, user security awareness gap
+      ROOT CAUSE:
+      Primary: Spear-phishing email bypassed email security controls
+      Contributing: EDR signature update delay, user security awareness gap
 
-    WHAT WENT WELL:
-    - Rapid containment once incident was identified (30 minutes)
-    - Clean backups available for full restoration
-    - Clear communication to management throughout
+      WHAT WENT WELL:
+      - Rapid containment once incident was identified (30 minutes)
+      - Clean backups available for full restoration
+      - Clear communication to management throughout
 
-    IMPROVEMENT RECOMMENDATIONS:
-    1. Implement URL sandboxing on email gateway (Priority: High)
-    2. Reduce EDR signature update interval to 4 hours (Priority: High)
-    3. Deploy UEBA for anomalous file access detection (Priority: Medium)
-    4. Conduct targeted phishing awareness training for Finance (Priority: Medium)
-    5. Add network segmentation between user workstations and file servers (Priority: Low)
+      IMPROVEMENT RECOMMENDATIONS:
+      1. Implement URL sandboxing on email gateway (Priority: High)
+      2. Reduce EDR signature update interval to 4 hours (Priority: High)
+      3. Deploy UEBA for anomalous file access detection (Priority: Medium)
+      4. Conduct targeted phishing awareness training for Finance (Priority: Medium)
+      5. Add network segmentation between user workstations and file servers (Priority: Low)
 
-    LESSONS LEARNED:
-    - Phishing remains the primary initial access vector; defense-in-depth required
-    - Backup strategy proved critical for recovery; validate backup integrity quarterly
-    - Containment playbook was effective; formalize for similar future incidents
+      LESSONS LEARNED:
+      - Phishing remains the primary initial access vector; defense-in-depth required
+      - Backup strategy proved critical for recovery; validate backup integrity quarterly
+      - Containment playbook was effective; formalize for similar future incidents
 ```
 
 ## Tool Usage
@@ -265,7 +265,7 @@ Parameters:
 |------|---------|
 | SN-Query-Table | Retrieve incident history, tasks, observables, audit entries, and vulnerabilities |
 | SN-Get-Record | Get complete details on the incident under review |
-| SN-Add-Work-Notes | Document the PIR findings on the incident record |
+| SN-Update-Record | Document the PIR findings on the incident record |
 | SN-Update-Record | Update incident fields such as close_code or add PIR reference |
 | SN-Execute-Background-Script | Run scripts to calculate complex metrics across related records |
 

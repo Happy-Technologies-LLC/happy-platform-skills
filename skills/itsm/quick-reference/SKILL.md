@@ -1,6 +1,6 @@
 ---
 name: quick-reference
-version: 1.0.2
+version: 1.0.3
 description: ITSM quick reference card with common operations, state values, priority matrix, and encoded query examples
 author: Happy Technologies LLC
 tags: [itsm, reference, cheatsheet, quick-start]
@@ -39,9 +39,9 @@ A quick reference card for common ITSM operations in ServiceNow. Keep this handy
 | Create incident | `SN-Create-Incident` | `short_description`, `caller_id`, `category` |
 | Update incident | `SN-Update-Record` | `table_name: incident`, `sys_id`, `data` |
 | Get incident | `SN-Get-Incident` | `sys_id` |
-| Close incident | `SN-Close-Incident` | `sys_id`, `resolution_code`, `resolution_notes` |
-| Assign incident | `SN-Assign-Incident` | `sys_id`, `assigned_to`, `assignment_group` |
-| Add work notes | `SN-Add-Work-Notes` | `sys_id`, `work_notes` |
+| Close incident | `SN-Close-Incident` | `incident_number`, `close_notes`, `close_code` |
+| Assign incident | `SN-Assign-Incident` | `incident_number`, `assigned_to`, `assignment_group` |
+| Add work notes | `SN-Add-Work-Notes` | `incident_number`, `work_notes` |
 | Search incidents | `SN-Natural-Language-Search` | `table: incident`, natural language query |
 
 ### Create Incident
@@ -63,10 +63,9 @@ Parameters:
 ```
 Tool: SN-Close-Incident
 Parameters:
-  sys_id: <incident_sys_id>
-  resolution_code: Solved (Permanently)
-  resolution_notes: Restarted email service and cleared user cache
-  close_notes: User confirmed email is working
+  incident_number: <incident_number>
+  close_code: Solved (Permanently)
+  close_notes: Restarted email service and cleared user cache. User confirmed email is working
 ```
 
 ### Assign Incident
@@ -74,7 +73,7 @@ Parameters:
 ```
 Tool: SN-Assign-Incident
 Parameters:
-  sys_id: <incident_sys_id>
+  incident_number: <incident_number>
   assigned_to: <user_sys_id>
   assignment_group: <group_sys_id>
 ```
@@ -156,7 +155,7 @@ Parameters:
 | P1 or P2 incidents | `priority=1^ORpriority=2` |
 | Unassigned incidents | `assigned_toISEMPTY` |
 | Assigned incidents | `assigned_toISNOTEMPTY` |
-| Created today | `sys_created_onONToday@javascript:gs.beginningOfToday()@javascript:gs.endOfToday()` |
+| Created today | `sys_created_on>=javascript:gs.beginningOfToday()` |
 | Created last 7 days | `sys_created_on>=javascript:gs.daysAgoStart(7)` |
 | New state | `state=1` |
 | In Progress | `state=2` |
@@ -178,7 +177,7 @@ Parameters:
 | Normal changes | `type=normal` |
 | Standard changes | `type=standard` |
 | Scheduled changes | `state=-2` |
-| Changes this week | `start_dateONThis week@javascript:gs.beginningOfThisWeek()@javascript:gs.endOfThisWeek()` |
+| Changes this week | `start_date>=javascript:gs.beginningOfThisWeek()^start_date<=javascript:gs.endOfThisWeek()` |
 | High risk changes | `risk=1` |
 | Pending approval | `state=-3^approval!=approved` |
 
@@ -306,7 +305,7 @@ Parameters:
 | `SN-Update-Record` | Update incident | `table_name`, `sys_id`, `data` |
 | `SN-Close-Incident` | Close incident | `sys_id`, `resolution_code` |
 | `SN-Assign-Incident` | Assign incident | `sys_id` |
-| `SN-Add-Work-Notes` | Add work notes | `sys_id`, `work_notes` |
+| `SN-Add-Work-Notes` | Add work notes to an incident | `incident_number`, `work_notes` |
 | `SN-Natural-Language-Search` | NL search | `table`, `query` |
 
 ### Generic Tools
@@ -327,28 +326,28 @@ Parameters:
 2. Review: Check short_description, category, caller_id
 3. Categorize: SN-Update-Record(table_name: incident, sys_id: X, data: {category: network, subcategory: connectivity}, instance: dev)
 4. Prioritize: SN-Update-Record(table_name: incident, sys_id: X, data: {impact: 2, urgency: 2}, instance: dev)
-5. Assign: SN-Assign-Incident(sys_id: X, assignment_group: <network_team>)
+5. Assign: SN-Update-Record(table_name: incident, sys_id: X, data: {assignment_group: <network_team>}, instance: dev)
 ```
 
 ### Escalate Incident
 
 ```
 1. Update state: SN-Update-Record(table_name: incident, sys_id: X, data: {state: 2}, instance: dev)
-2. Add notes: SN-Add-Work-Notes(sys_id: X, work_notes: Escalating to L2 per procedure)
-3. Reassign: SN-Assign-Incident(sys_id: X, assignment_group: <l2_team>)
+2. Add notes: SN-Add-Work-Notes(incident_number: INC0012345, work_notes: Escalating to L2 per procedure)
+3. Reassign: SN-Update-Record(table_name: incident, sys_id: X, data: {assignment_group: <l2_team>}, instance: dev)
 ```
 
 ### Resolve Incident
 
 ```
-1. Resolve: SN-Resolve-Incident(sys_id: X, resolution_code: Solved (Permanently), resolution_notes: Restarted service, instance: dev)
-2. Notify: SN-Add-Work-Notes(sys_id: X, work_notes: Resolution confirmed by user)
+1. Resolve: SN-Resolve-Incident(incident_number: INC0012345, resolution_code: Solved (Permanently), resolution_notes: Restarted service, instance: dev)
+2. Notify: SN-Add-Work-Notes(incident_number: INC0012345, work_notes: Resolution confirmed by user)
 ```
 
 ### Close Incident
 
 ```
-1. Close: SN-Close-Incident(sys_id: X, resolution_code: Solved (Permanently), resolution_notes: Service restored, close_notes: Verified with user)
+1. Close: SN-Close-Incident(incident_number: INC0012345, close_code: Solved (Permanently), close_notes: Service restored and verified with user)
 ```
 
 ## REST API Endpoints

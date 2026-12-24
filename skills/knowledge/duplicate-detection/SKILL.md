@@ -1,6 +1,6 @@
 ---
 name: duplicate-detection
-version: 1.0.2
+version: 1.0.3
 description: Identify duplicate knowledge articles using content similarity analysis, compare titles and metadata across knowledge bases, and recommend merge or deduplication strategies
 author: Happy Technologies LLC
 tags: [knowledge, duplicate, deduplication, content-analysis, quality, knowledge-management]
@@ -10,7 +10,6 @@ tools:
     - SN-Query-Table
     - SN-Natural-Language-Search
     - SN-Update-Record
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/kb_knowledge
     - /api/now/table/kb_knowledge_base
@@ -189,23 +188,25 @@ Parameters:
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
+  table_name: kb_knowledge
   sys_id: [authoritative_article_sys_id]
-  work_notes: |
-    === DEDUPLICATION ANALYSIS ===
-    Date: 2026-03-19
-    Analyst: Knowledge Manager
+  data:
+    comments: |
+      === DEDUPLICATION ANALYSIS ===
+      Date: 2026-03-19
+      Analyst: Knowledge Manager
 
-    Duplicate Cluster Identified:
-    - KB0010234 (Authoritative) - 1,245 views, 4.5 rating, last updated 2026-02-15
-    - KB0010567 (Retired) - 312 views, 3.8 rating, last updated 2025-08-20
-    - KB0010890 (Retired) - 89 views, no rating, last updated 2025-03-10
+      Duplicate Cluster Identified:
+      - KB0010234 (Authoritative) - 1,245 views, 4.5 rating, last updated 2026-02-15
+      - KB0010567 (Retired) - 312 views, 3.8 rating, last updated 2025-08-20
+      - KB0010890 (Retired) - 89 views, no rating, last updated 2025-03-10
 
-    Decision: Retained KB0010234 as primary. Merged unique resolution steps from KB0010567.
-    Retired KB0010567 and KB0010890.
+      Decision: Retained KB0010234 as primary. Merged unique resolution steps from KB0010567.
+      Retired KB0010567 and KB0010890.
 
-    Impact: Reduced duplicate search results for "password reset" queries.
+      Impact: Reduced duplicate search results for "password reset" queries.
 ```
 
 ## Tool Usage
@@ -217,7 +218,7 @@ Parameters:
 | `SN-Query-Table` | Structured queries for articles, usage data, feedback |
 | `SN-Natural-Language-Search` | Natural language search for topic-based duplicate discovery |
 | `SN-Update-Record` | Retire duplicates, update authoritative articles |
-| `SN-Add-Work-Notes` | Document deduplication decisions and rationale |
+| `SN-Update-Record` | Document deduplication decisions and rationale |
 
 ### REST API Reference
 

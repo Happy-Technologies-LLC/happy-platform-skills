@@ -1,6 +1,6 @@
 ---
 name: document-extraction
-version: 1.0.2
+version: 1.0.3
 description: Extract structured data from documents (invoices, forms, contracts) using ServiceNow Document Intelligence with extraction template configuration and validation rules
 author: Happy Technologies LLC
 tags: [document, extraction, intelligence, ocr, invoice, forms, templates, validation]
@@ -11,7 +11,6 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Create-Record
   rest:
     - /api/now/table/sn_doc_intelligence_extraction
@@ -63,10 +62,9 @@ Check which document extraction templates are already configured in your instanc
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_doc_template
-  query: active=true
+  query: active=true^ORDERBYname
   fields: sys_id,name,description,document_type,target_table,state,extraction_model,confidence_threshold,field_count
   limit: 50
-  order_by: name
 ```
 
 **Using REST API:**
@@ -95,7 +93,7 @@ If no template exists for your document type, create one.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_template
-  fields:
+  data:
     name: "Vendor Invoice Template"
     description: "Extracts header and line-item data from vendor invoices for accounts payable processing"
     document_type: invoice
@@ -130,7 +128,7 @@ Map document fields to ServiceNow table columns for each extraction template.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_intelligence_field_map
-  fields:
+  data:
     template: [template_sys_id]
     source_field: "Invoice Number"
     target_table: sn_proc_invoice
@@ -183,7 +181,7 @@ Create an extraction request to process a document through the pipeline.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_intelligence_extraction
-  fields:
+  data:
     template: [template_sys_id]
     source_document: [attachment_sys_id]
     document_type: invoice
@@ -228,10 +226,9 @@ Track the status of submitted extraction requests.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_doc_intelligence_extraction
-  query: state=submitted^ORstate=processing^ORstate=review
+  query: state=submitted^ORstate=processing^ORstate=review^ORDERBYsys_created_on
   fields: sys_id,number,short_description,state,template,document_type,source_document,confidence_score,sys_created_on,error_message
   limit: 50
-  order_by: sys_created_on
 ```
 
 **Using REST API:**
@@ -248,10 +245,9 @@ Examine the extracted data and confidence scores for each field.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_doc_intelligence_extraction_result
-  query: extraction=[extraction_sys_id]
+  query: extraction=[extraction_sys_id]^ORDERBYorder
   fields: sys_id,field_name,extracted_value,confidence_score,validation_status,mapped_field,needs_review
   limit: 100
-  order_by: order
 ```
 
 **Using REST API:**
@@ -318,7 +314,7 @@ Create the target record with extracted data:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_proc_invoice
-  fields:
+  data:
     number: "INV-2026-0456"
     vendor: [vendor_sys_id]
     invoice_date: "2026-03-15"
@@ -352,7 +348,7 @@ Content-Type: application/json
 | `SN-Get-Record` | Retrieve a specific extraction or template record |
 | `SN-Create-Record` | Create templates, field mappings, and extraction requests |
 | `SN-Update-Record` | Update extraction status, validate results, correct data |
-| `SN-Add-Work-Notes` | Document extraction outcomes and processing notes |
+| `SN-Update-Record` | Document extraction outcomes and processing notes |
 
 ### REST API Reference
 
@@ -426,7 +422,7 @@ Content-Type: application/json
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_doc_intelligence_extraction
-  fields:
+  data:
     template: [contract_template_sys_id]
     source_document: [attachment_sys_id]
     document_type: contract

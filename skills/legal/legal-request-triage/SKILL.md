@@ -1,6 +1,6 @@
 ---
 name: legal-request-triage
-version: 1.0.2
+version: 1.0.3
 description: Triage incoming legal requests by classifying type, assigning priority based on urgency and business impact, and routing to the appropriate legal team
 author: Happy Technologies LLC
 tags: [legal, triage, request, routing, priority, legal-service-delivery]
@@ -10,7 +10,6 @@ tools:
     - SN-Natural-Language-Search
     - SN-Query-Table
     - SN-Update-Record
-    - SN-Add-Work-Notes
     - SN-Get-Record
   rest:
     - /api/now/table/sn_legal_request
@@ -213,29 +212,30 @@ Content-Type: application/json
 Add work notes to the legal request documenting the triage rationale.
 
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_legal_request
   sys_id: [request_sys_id]
-  work_notes: |
-    === LEGAL REQUEST TRIAGE ===
-    Analyst: AI Legal Triage
-    Timestamp: [current_timestamp]
+  data:
+    work_notes: |
+      === LEGAL REQUEST TRIAGE ===
+      Analyst: AI Legal Triage
+      Timestamp: [current_timestamp]
 
-    Classification: Contract Review
-    Keywords detected: "MSA", "renewal", "vendor agreement"
-    Business Unit: Procurement
+      Classification: Contract Review
+      Keywords detected: "MSA", "renewal", "vendor agreement"
+      Business Unit: Procurement
 
-    Priority Assessment:
-    - Urgency: 2 (High) - Contract expires in 21 days
-    - Impact: 2 (Business Unit) - Procurement operations affected
-    - Calculated Priority: P2 - High
+      Priority Assessment:
+      - Urgency: 2 (High) - Contract expires in 21 days
+      - Impact: 2 (Business Unit) - Procurement operations affected
+      - Calculated Priority: P2 - High
 
-    Routing: Contracts & Commercial Team
-    Rationale: Vendor MSA renewals are handled by the Contracts team per legal routing policy
+      Routing: Contracts & Commercial Team
+      Rationale: Vendor MSA renewals are handled by the Contracts team per legal routing policy
 
-    Legal Case Created: LC0004521
-    Next Steps: Contracts team to review renewal terms and redlines within 5 business days
+      Legal Case Created: LC0004521
+      Next Steps: Contracts team to review renewal terms and redlines within 5 business days
 ```
 
 ## Tool Usage
@@ -248,7 +248,7 @@ Parameters:
 | `SN-Query-Table` | Structured queries for requests, groups, users |
 | `SN-Get-Record` | Retrieve a single legal request by sys_id |
 | `SN-Update-Record` | Update request type, priority, assignment, state |
-| `SN-Add-Work-Notes` | Document triage decisions and rationale |
+| `SN-Update-Record` | Document triage decisions and rationale |
 
 ### REST API Reference
 

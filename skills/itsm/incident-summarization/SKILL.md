@@ -1,6 +1,6 @@
 ---
 name: itsm-incident-summarization
-version: 1.0.3
+version: 1.0.4
 description: Generate comprehensive incident summaries with timeline, impact assessment, actions taken, and resolution details
 author: Happy Technologies LLC
 tags: [itsm, incident, summarization, timeline, impact, resolution, reporting, itil]
@@ -11,7 +11,6 @@ tools:
     - SN-Get-Record
     - SN-Update-Record
     - SN-Natural-Language-Search
-    - SN-Add-Work-Notes
     - SN-Execute-Background-Script
   rest:
     - /api/now/table/incident
@@ -283,18 +282,19 @@ Post the summary as a work note or update close notes.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: incident
   sys_id: [incident_sys_id]
-  work_notes: |
-    === INCIDENT SUMMARY ===
-    [Generated summary content]
+  data:
+    work_notes: |
+      === INCIDENT SUMMARY ===
+      [Generated summary content]
 
-    Timeline: [X] key events over [Y] hours
-    Reassignments: [count]
-    Work Notes: [count] entries
-    Related: [Problem/Change numbers]
+      Timeline: [X] key events over [Y] hours
+      Reassignments: [count]
+      Work Notes: [count] entries
+      Related: [Problem/Change numbers]
 ```
 
 ## Tool Usage
@@ -307,7 +307,7 @@ Parameters:
 | `SN-Query-Table` | Query journal entries, audit trail, related records, affected CIs |
 | `SN-Natural-Language-Search` | Find similar incidents or related knowledge |
 | `SN-Update-Record` | Update close notes with summary |
-| `SN-Add-Work-Notes` | Post summary as work note |
+| `SN-Update-Record` | Post summary as work note |
 | `SN-Execute-Background-Script` | Generate comprehensive multi-source summaries |
 
 ### REST API Reference

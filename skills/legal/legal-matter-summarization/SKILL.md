@@ -1,6 +1,6 @@
 ---
 name: legal-matter-summarization
-version: 1.0.1
+version: 1.0.2
 description: Summarize legal matters with case timeline, key documents, parties involved, financial exposure, and recommended actions for legal leadership reporting
 author: Happy Technologies LLC
 tags: [legal, matter, summarization, case-timeline, reporting, legal-service-delivery]
@@ -11,7 +11,6 @@ tools:
     - SN-Query-Table
     - SN-Get-Record
     - SN-Update-Record
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/sn_legal_matter
     - /api/now/table/sn_legal_case
@@ -79,10 +78,9 @@ Retrieve all cases linked to this matter to understand the scope and status of e
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_legal_case
-  query: legal_matter=[matter_sys_id]
+  query: legal_matter=[matter_sys_id]^ORDERBYopened_at
   fields: sys_id,number,short_description,state,priority,case_type,assigned_to,opened_at,closed_at,resolution_code,resolution_notes
   limit: 50
-  order_by: opened_at
 ```
 
 **Using REST API:**
@@ -99,10 +97,9 @@ Collect legal tasks and activity entries to construct a chronological timeline.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_legal_task
-  query: legal_matter=[matter_sys_id]^ORlegal_case.legal_matter=[matter_sys_id]
+  query: legal_matter=[matter_sys_id]^ORlegal_case.legal_matter=[matter_sys_id]^ORDERBYopened_at
   fields: sys_id,number,short_description,state,assigned_to,opened_at,closed_at,due_date,task_type,priority,work_notes
   limit: 100
-  order_by: opened_at
 ```
 
 **Using REST API:**
@@ -129,10 +126,9 @@ Query attachments linked to the matter and its associated cases.
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_attachment
-  query: table_name=sn_legal_matter^table_sys_id=[matter_sys_id]^ORtable_name=sn_legal_case^table_sys_idIN[case_sys_ids_comma_separated]
+  query: table_name=sn_legal_matter^table_sys_id=[matter_sys_id]^ORtable_name=sn_legal_case^table_sys_idIN[case_sys_ids_comma_separated]^ORDERBYsys_created_on
   fields: sys_id,file_name,content_type,size_bytes,sys_created_on,sys_created_by,table_name
   limit: 50
-  order_by: sys_created_on
 ```
 
 **Using REST API:**
@@ -207,47 +203,48 @@ Compile all gathered information into a structured summary report.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_legal_matter
   sys_id: [matter_sys_id]
-  work_notes: |
-    === LEGAL MATTER EXECUTIVE SUMMARY ===
-    Report Date: [current_date]
-    Prepared By: AI Legal Assistant
+  data:
+    work_notes: |
+      === LEGAL MATTER EXECUTIVE SUMMARY ===
+      Report Date: [current_date]
+      Prepared By: AI Legal Assistant
 
-    MATTER: [matter_number] - [short_description]
-    Status: [state] | Priority: [priority] | Risk Level: [risk_level]
-    Practice Area: [practice_area] | Matter Type: [matter_type]
-    Lead Counsel: [assigned_to]
-    Outside Counsel: [outside_counsel]
-    Business Unit: [business_unit]
+      MATTER: [matter_number] - [short_description]
+      Status: [state] | Priority: [priority] | Risk Level: [risk_level]
+      Practice Area: [practice_area] | Matter Type: [matter_type]
+      Lead Counsel: [assigned_to]
+      Outside Counsel: [outside_counsel]
+      Business Unit: [business_unit]
 
-    TIMELINE SUMMARY:
-    - Opened: [opened_at]
-    - Key Milestones: [milestone_count] completed, [pending_count] pending
-    - Next Deadline: [next_due_date] - [next_task_description]
+      TIMELINE SUMMARY:
+      - Opened: [opened_at]
+      - Key Milestones: [milestone_count] completed, [pending_count] pending
+      - Next Deadline: [next_due_date] - [next_task_description]
 
-    FINANCIAL EXPOSURE:
-    - Potential Liability: $[financial_exposure]
-    - Settlement Range: $[low_estimate] - $[high_estimate]
-    - Legal Spend to Date: $[total_spend]
-    - Outstanding Invoices: $[pending_invoices]
+      FINANCIAL EXPOSURE:
+      - Potential Liability: $[financial_exposure]
+      - Settlement Range: $[low_estimate] - $[high_estimate]
+      - Legal Spend to Date: $[total_spend]
+      - Outstanding Invoices: $[pending_invoices]
 
-    PARTIES:
-    - Internal Stakeholders: [stakeholder_count]
-    - Legal Hold Custodians: [custodian_count]
-    - Active Holds: [active_hold_count]
+      PARTIES:
+      - Internal Stakeholders: [stakeholder_count]
+      - Legal Hold Custodians: [custodian_count]
+      - Active Holds: [active_hold_count]
 
-    DOCUMENTS: [doc_count] attachments across [case_count] cases
+      DOCUMENTS: [doc_count] attachments across [case_count] cases
 
-    RECOMMENDED ACTIONS:
-    1. [action_1]
-    2. [action_2]
-    3. [action_3]
+      RECOMMENDED ACTIONS:
+      1. [action_1]
+      2. [action_2]
+      3. [action_3]
 
-    RISK ASSESSMENT:
-    [risk_narrative based on financial exposure, timeline pressure, and complexity]
+      RISK ASSESSMENT:
+      [risk_narrative based on financial exposure, timeline pressure, and complexity]
 ```
 
 ### Step 8: Update Matter with Summary Metadata
@@ -286,7 +283,7 @@ Content-Type: application/json
 | `SN-Query-Table` | Structured queries for cases, tasks, holds, attachments |
 | `SN-Get-Record` | Retrieve a single matter record by sys_id |
 | `SN-Update-Record` | Update matter review date and notes |
-| `SN-Add-Work-Notes` | Post the executive summary to the matter record |
+| `SN-Update-Record` | Post the executive summary to the matter record |
 
 ### REST API Reference
 

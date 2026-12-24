@@ -1,6 +1,6 @@
 ---
 name: performance-optimization
-version: 1.0.1
+version: 1.0.2
 description: Comprehensive guide to identifying and resolving ServiceNow performance bottlenecks including GlideRecord optimization, query tuning, index management, caching strategies, and profiling techniques
 author: Happy Technologies LLC
 tags: [development, performance, optimization, scripting, best-practices, gliderecord, indexing, caching]
@@ -77,11 +77,9 @@ Identify the slowest transactions in your instance:
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_slow_transaction
-  query: sys_created_on>javascript:gs.daysAgo(7)
+  query: sys_created_on>javascript:gs.daysAgo(7)^ORDERBYresponse_time^ORDERBYDESCtrue
   fields: url,response_time,user,client_transaction,sys_created_on
   limit: 50
-  orderBy: response_time
-  orderByDesc: true
 ```
 
 **Analyze Results:**
@@ -748,10 +746,9 @@ function onChange(control, oldValue, newValue, isLoading) {
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_slow_transaction
-  query: urlLIKEform^sys_created_on>javascript:gs.daysAgo(7)
+  query: urlLIKEform^sys_created_on>javascript:gs.daysAgo(7)^ORDERBYDESCresponse_time
   fields: url,response_time,user
   limit: 50
-  orderByDesc: response_time
 ```
 
 ### Phase 8: Caching Strategies

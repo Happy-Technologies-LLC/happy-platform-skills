@@ -1,6 +1,6 @@
 ---
 name: esg-document-intelligence
-version: 1.0.2
+version: 1.0.3
 description: Extract and analyze ESG data from utility invoices and sustainability reports, tracking carbon emissions, energy consumption, waste metrics, and disclosure compliance across ESG frameworks
 author: Happy Technologies LLC
 tags: [grc, esg, sustainability, carbon-emissions, energy, waste, disclosure, climate, environmental]
@@ -94,10 +94,9 @@ Process utility invoice data to extract environmental metrics.
 Tool: SN-Query-Table
 Parameters:
   table_name: sys_attachment
-  query: table_nameLIKEesg^ORtable_nameLIKEutility^ORtable_nameLIKEinvoice^content_typeLIKEpdf
+  query: table_nameLIKEesg^ORtable_nameLIKEutility^ORtable_nameLIKEinvoice^content_typeLIKEpdf^ORDERBYDESCsys_created_on
   fields: sys_id,file_name,table_name,table_sys_id,content_type,size_bytes,sys_created_on
   limit: 50
-  order_by_desc: sys_created_on
 ```
 
 **Parse and record extracted energy data:**
@@ -105,7 +104,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_esg_data_point
-  fields:
+  data:
     metric: [energy_metric_sys_id]
     value: 45230
     date: 2026-02-28
@@ -355,7 +354,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_esg_data_point
-  fields:
+  data:
     metric: [electricity_metric_sys_id]
     value: 125400
     date: 2026-02-28

@@ -1,6 +1,6 @@
 ---
 name: rpa-bot-generation
-version: 1.0.2
+version: 1.0.3
 description: Generate RPA bots from process descriptions including bot actions, triggers, error handling, credential management, and integration with ServiceNow RPA Hub
 author: Happy Technologies LLC
 tags: [genai, rpa, automation, bot, process, robotic, rpa-hub, credential, workflow]
@@ -89,7 +89,7 @@ Register the business process in RPA Hub.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_process
-  fields:
+  data:
     name: "Invoice Data Entry Automation"
     description: "Automates entry of approved invoice data from ServiceNow into the legacy ERP system. Process handles single invoice entry including vendor lookup, line item entry, and approval submission."
     category: finance
@@ -127,7 +127,7 @@ Define the bot linked to the process.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_bot
-  fields:
+  data:
     name: "Invoice Entry Bot"
     description: "Unattended bot that enters approved invoices into the legacy ERP system"
     state: draft
@@ -166,7 +166,7 @@ Create sequential actions that form the bot's workflow.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_action
-  fields:
+  data:
     bot: [bot_sys_id]
     action_type: open_application
     order: 100
@@ -183,7 +183,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_action
-  fields:
+  data:
     bot: [bot_sys_id]
     action_type: credential_login
     order: 200
@@ -200,7 +200,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_action
-  fields:
+  data:
     bot: [bot_sys_id]
     action_type: data_entry
     order: 300
@@ -227,7 +227,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_action
-  fields:
+  data:
     bot: [bot_sys_id]
     action_type: validation
     order: 400
@@ -250,7 +250,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_action
-  fields:
+  data:
     bot: [bot_sys_id]
     action_type: servicenow_update
     order: 500
@@ -276,7 +276,7 @@ Set up secure credential storage for bot authentication.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_credential
-  fields:
+  data:
     name: "ERP Service Account - Invoice Bot"
     application: "SAP ERP"
     credential_type: username_password
@@ -295,7 +295,7 @@ Configure when and how the bot executes.
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_trigger
-  fields:
+  data:
     bot: [bot_sys_id]
     trigger_type: flow
     flow: [flow_sys_id]
@@ -310,7 +310,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_trigger
-  fields:
+  data:
     bot: [bot_sys_id]
     trigger_type: schedule
     schedule: "0 */2 * * 1-5"
@@ -453,7 +453,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sn_rpa_bot
-  fields:
+  data:
     name: "Weekly Compliance Report Bot"
     description: "Logs into compliance portal, generates report, downloads PDF, attaches to ServiceNow task"
     bot_type: unattended

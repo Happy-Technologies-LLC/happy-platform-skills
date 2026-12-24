@@ -1,6 +1,6 @@
 ---
 name: hrsd-email-recommendation
-version: 1.0.4
+version: 1.0.5
 description: Generate recommended email responses for HR cases considering confidentiality, policy references, and empathetic tone
 author: Happy Technologies LLC
 tags: [hrsd, email, recommendation, hr-cases, communication, confidentiality, policy, empathy]
@@ -12,7 +12,6 @@ tools:
     - SN-Update-Record
     - SN-Natural-Language-Search
     - SN-Execute-Background-Script
-    - SN-Add-Work-Notes
   rest:
     - /api/now/table/sn_hr_core_case
     - /api/now/table/sn_hr_core_task
@@ -208,25 +207,26 @@ Save the recommended response as a work note and optionally send.
 
 **Using MCP:**
 ```
-Tool: SN-Add-Work-Notes
+Tool: SN-Update-Record
 Parameters:
   table_name: sn_hr_core_case
   sys_id: [case_sys_id]
-  work_notes: |
-    === RECOMMENDED EMAIL RESPONSE ===
-    Generated based on case context and HR policy references.
+  data:
+    work_notes: |
+      === RECOMMENDED EMAIL RESPONSE ===
+      Generated based on case context and HR policy references.
 
-    Subject: Re: [Case Number] - [Topic]
+      Subject: Re: [Case Number] - [Topic]
 
-    [Full email text]
+      [Full email text]
 
-    === REFERENCES ===
-    Policy: [Policy Name]
-    KB Article: KB[number] - [Title]
+      === REFERENCES ===
+      Policy: [Policy Name]
+      KB Article: KB[number] - [Title]
 
-    === CONFIDENTIALITY REVIEW ===
-    Status: Passed / Requires Review
-    Notes: [Any flagged items]
+      === CONFIDENTIALITY REVIEW ===
+      Status: Passed / Requires Review
+      Notes: [Any flagged items]
 ```
 
 **Using REST API:**
@@ -249,7 +249,7 @@ Content-Type: application/json
 | `SN-Query-Table` | Query case history, emails, case types, KB articles |
 | `SN-Natural-Language-Search` | Find relevant knowledge articles by topic |
 | `SN-Update-Record` | Update case with recommended response |
-| `SN-Add-Work-Notes` | Document the recommendation in case work notes |
+| `SN-Update-Record` | Document the recommendation in case work notes |
 | `SN-Execute-Background-Script` | Confidentiality checks, bulk response generation |
 
 ### REST API Reference

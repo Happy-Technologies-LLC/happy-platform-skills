@@ -1,6 +1,6 @@
 ---
 name: trending-topics
-version: 1.0.2
+version: 1.0.3
 description: Identify trending customer service topics by analyzing case patterns, channel distribution, and sentiment shifts across the CSM portfolio
 author: Happy Technologies LLC
 tags: [csm, trending, analytics, patterns, sentiment, channel-analysis, case-volume, reporting]
@@ -59,7 +59,7 @@ Query case volumes for the current period and comparison period to detect deviat
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: opened_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()
+  query: opened_at>=javascript:gs.daysAgoStart(7)
   fields: category,subcategory,product,priority,contact_type,state
   limit: 500
 ```
@@ -69,7 +69,7 @@ For the comparison baseline (previous 7-day period):
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: opened_atBETWEENjavascript:gs.daysAgoStart(14)@javascript:gs.daysAgoEnd(7)
+  query: opened_at>=javascript:gs.daysAgoStart(14)^opened_at<=javascript:gs.daysAgoEnd(7)
   fields: category,subcategory,product,priority,contact_type,state
   limit: 500
 ```
@@ -139,7 +139,7 @@ Determine which channels customers are using for trending topics to optimize sta
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: opened_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()^category=[trending_category]
+  query: opened_at>=javascript:gs.daysAgoStart(7)^category=[trending_category]
   fields: contact_type,priority,state
   limit: 200
 ```
@@ -148,7 +148,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: interaction
-  query: opened_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()
+  query: opened_at>=javascript:gs.daysAgoStart(7)
   fields: channel,state,parent,opened_at
   limit: 200
 ```
@@ -167,7 +167,7 @@ Break down trending topics by product to identify product-level issues.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: opened_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()^productISNOTEMPTY
+  query: opened_at>=javascript:gs.daysAgoStart(7)^productISNOTEMPTY
   fields: product,category,subcategory,priority,state
   limit: 300
 ```
@@ -222,7 +222,7 @@ Determine which customer segments are most affected by trending issues.
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: opened_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()^category=[trending_category]
+  query: opened_at>=javascript:gs.daysAgoStart(7)^category=[trending_category]
   fields: account,consumer,priority,state
   limit: 100
 ```
@@ -376,7 +376,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: product=[product_sys_id]^opened_atONLast 14 days@javascript:gs.beginningOfLast14Days()@javascript:gs.endOfLast14Days()
+  query: product=[product_sys_id]^opened_at>=javascript:gs.daysAgoStart(14)
   fields: category,subcategory,priority,state,opened_at,short_description
   limit: 200
 ```
@@ -389,7 +389,7 @@ Parameters:
 Tool: SN-Query-Table
 Parameters:
   table_name: sn_customerservice_case
-  query: category=[trending_category]^opened_atONLast 7 days@javascript:gs.beginningOfLast7Days()@javascript:gs.endOfLast7Days()^escalation>0
+  query: category=[trending_category]^opened_at>=javascript:gs.daysAgoStart(7)^escalation>0
   fields: number,short_description,escalation,priority,consumer,account
   limit: 50
 ```

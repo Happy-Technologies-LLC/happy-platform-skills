@@ -1,6 +1,6 @@
 ---
 name: smart-assessment
-version: 1.0.3
+version: 1.0.4
 description: "Configure AI-assisted assessments with metric design, scoring, conditional logic, result analysis, and GRC or HR integrations."
 author: Happy Technologies LLC
 tags: [admin, assessment, survey, scoring, metrics, ai-assisted, grc, hr, risk, compliance]
@@ -89,7 +89,7 @@ Plan the assessment with categories, metrics, and scoring before creation.
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_assessment
-  fields:
+  data:
     name: "Vendor Security Assessment 2026"
     description: "Annual security posture assessment for critical and high-tier vendors. Covers access control, data protection, incident response, and business continuity."
     state: draft
@@ -127,7 +127,7 @@ Group questions into logical sections with weighting.
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric_category
-  fields:
+  data:
     name: "Access Control"
     assessment: [assessment_sys_id]
     order: 100
@@ -140,7 +140,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric_category
-  fields:
+  data:
     name: "Data Protection"
     assessment: [assessment_sys_id]
     order: 200
@@ -152,7 +152,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric_category
-  fields:
+  data:
     name: "Incident Response"
     assessment: [assessment_sys_id]
     order: 300
@@ -164,7 +164,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric_category
-  fields:
+  data:
     name: "Business Continuity"
     assessment: [assessment_sys_id]
     order: 400
@@ -181,7 +181,7 @@ Build individual questions with appropriate metric types.
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric
-  fields:
+  data:
     name: "Multi-factor authentication is enforced for all privileged access"
     metric_type: scale
     category: [access_control_category_sys_id]
@@ -198,7 +198,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric
-  fields:
+  data:
     name: "Does your organization maintain a documented incident response plan?"
     metric_type: boolean
     category: [incident_response_category_sys_id]
@@ -213,7 +213,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric
-  fields:
+  data:
     name: "What is your data encryption standard for data at rest?"
     metric_type: choice
     category: [data_protection_category_sys_id]
@@ -229,7 +229,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_metric
-  fields:
+  data:
     name: "Describe your data breach notification process and timeline"
     metric_type: text
     category: [incident_response_category_sys_id]
@@ -445,7 +445,7 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: asmt_assessment
-  fields:
+  data:
     name: "Q1 2026 Employee Engagement Pulse"
     assessment_type: survey
     scoring_type: weighted_average
