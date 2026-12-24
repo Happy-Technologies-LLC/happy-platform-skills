@@ -306,7 +306,7 @@ Parameters:
 | `SN-Close-Incident` | Close incident | `incident_number`, `close_notes` |
 | `SN-Assign-Incident` | Assign incident | `incident_number`, `assigned_to` |
 | `SN-Add-Work-Notes` | Add work notes to an incident | `incident_number`, `work_notes` |
-| `SN-Natural-Language-Search` | NL search | `table`, `query` |
+| `SN-Natural-Language-Search` | NL search | `query` (`table` defaults to `incident`) |
 
 ### Generic Tools
 
