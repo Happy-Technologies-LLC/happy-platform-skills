@@ -1,7 +1,7 @@
 ---
 name: catalog-item-generation
-version: 1.0.1
-description: Generate catalog items from natural language descriptions including variables, workflows, and approval rules
+version: 1.1.0
+description: Generate catalog items from natural language descriptions including variables, workflows, and approvals. Use when someone describes a new request form or catalog offering in plain language.
 author: Happy Technologies LLC
 tags: [catalog, item-generation, service-catalog, variables, workflows, approval, automation]
 platforms: [claude-code, claude-desktop, chatgpt, cursor, any]
@@ -12,14 +12,14 @@ tools:
     - SN-Update-Record
     - SN-Natural-Language-Search
     - SN-Discover-Table-Schema
-    - SN-Execute-Background-Script
+    - SN-Batch-Create
+    - SN-Catalog-Get-Item
   rest:
     - /api/now/table/sc_cat_item
     - /api/now/table/sc_category
     - /api/now/table/sc_cat_item_category
     - /api/now/table/item_option_new
-    - /api/now/table/sc_cat_item_option
-    - /api/now/table/sysapproval_group
+    - /api/now/table/question_choice
     - /api/sn_sc/servicecatalog/items
   native:
     - Bash
@@ -36,7 +36,7 @@ This skill enables the generation of complete service catalog items from natural
 - Creating catalog items in `sc_cat_item` with all required fields from plain-text descriptions
 - Generating catalog variables (questions/fields) in `item_option_new` based on item requirements
 - Assigning items to categories via `sc_category` and `sc_cat_item_category`
-- Configuring approval rules and workflows for the item
+- Attaching the flow or workflow that handles approvals and fulfillment
 - Setting up variable sets, UI policies, and client scripts for dynamic form behavior
 - Publishing items to specific catalogs and categories for end-user access
 
@@ -91,7 +91,7 @@ GET /api/now/table/sc_category?sysparm_query=active=true^titleLIKEHardware&syspa
 Tool: SN-Create-Record
 Parameters:
   table_name: sc_category
-  fields:
+  data:
     title: "Hardware Requests"
     description: "Request new hardware including laptops, monitors, peripherals, and accessories"
     sc_catalog: [catalog_sys_id]
@@ -109,7 +109,7 @@ Generate the catalog item record with all core fields.
 Tool: SN-Create-Record
 Parameters:
   table_name: sc_cat_item
-  fields:
+  data:
     name: "New Laptop Request"
     short_description: "Request a new laptop with your preferred specifications"
     description: |
@@ -128,14 +128,13 @@ Parameters:
     active: true
     availability: on_desktop
     type: item
-    fulfillment_group: [hardware_team_sys_id]
-    delivery_time: "2026-03-19 08:00:00"
+    group: [hardware_team_sys_id]  # Fulfillment group
+    delivery_time: "7 00:00:00"  # duration: 7 days
     price: 1200
     recurring_price: 0
     order: 100
     icon: "hardware-laptop"
     mandatory_attachment: false
-    request_method: order_guide
 ```
 
 **Using REST API:**
@@ -151,7 +150,7 @@ Content-Type: application/json
   "sc_catalogs": "[catalog_sys_id]",
   "active": "true",
   "type": "item",
-  "fulfillment_group": "[hardware_team_sys_id]",
+  "group": "[hardware_team_sys_id]",
   "price": "1200",
   "order": "100"
 }
@@ -166,12 +165,11 @@ Create the form variables (questions) that requesters will fill out.
 Tool: SN-Create-Record
 Parameters:
   table_name: item_option_new
-  fields:
+  data:
     cat_item: [cat_item_sys_id]
     name: "laptop_model"
     question_text: "Laptop Model"
     type: 3
-    choice_table: ""
     default_value: "standard"
     mandatory: true
     order: 100
@@ -184,112 +182,65 @@ Parameters:
 |-----------|-----------|----------|
 | 1 | Yes/No | Boolean selections |
 | 2 | Multi Line Text | Long descriptions, justifications |
-| 3 | Multiple Choice | Dropdown selections |
-| 5 | Select Box | Multi-select options |
+| 3 | Multiple Choice | Radio buttons, one selection |
+| 5 | Select Box | Dropdown, one selection |
 | 6 | Single Line Text | Short text input |
 | 7 | CheckBox | Toggle options |
 | 8 | Reference | Link to another table record |
 | 9 | Date | Date picker |
 | 10 | Date/Time | Date and time picker |
-| 14 | Macro | Display-only information |
+| 14 | Custom | Macro or widget content |
 | 21 | List Collector | Multi-reference selection |
-| 24 | Masked | Sensitive input |
+| 25 | Masked | Sensitive input |
 
-**Create multiple variables for a complete form:**
+**Create multiple variables and their choices in one call:**
 ```
-Tool: SN-Execute-Background-Script
+Tool: SN-Batch-Create
 Parameters:
-  description: Create catalog item variables for laptop request
-  script: |
-    var itemId = '[cat_item_sys_id]';
-    var variables = [
-      { name: 'laptop_model', question_text: 'Laptop Model', type: 3, mandatory: true, order: 100, tooltip: 'Select your preferred model' },
-      { name: 'ram_size', question_text: 'RAM (Memory)', type: 3, mandatory: true, order: 200, default_value: '16gb' },
-      { name: 'storage_size', question_text: 'Storage', type: 3, mandatory: true, order: 300, default_value: '512gb' },
-      { name: 'additional_software', question_text: 'Additional Software Required', type: 2, mandatory: false, order: 400 },
-      { name: 'business_justification', question_text: 'Business Justification', type: 2, mandatory: true, order: 500, tooltip: 'Explain why this laptop is needed' },
-      { name: 'needed_by_date', question_text: 'Date Needed By', type: 9, mandatory: false, order: 600 },
-      { name: 'replace_existing', question_text: 'Is this replacing an existing laptop?', type: 1, mandatory: true, order: 700, default_value: 'false' },
-      { name: 'existing_asset_tag', question_text: 'Existing Asset Tag', type: 6, mandatory: false, order: 800, tooltip: 'Enter asset tag of laptop being replaced' }
-    ];
-
-    variables.forEach(function(v) {
-      var gr = new GlideRecord('item_option_new');
-      gr.initialize();
-      gr.cat_item = itemId;
-      gr.name = v.name;
-      gr.question_text = v.question_text;
-      gr.type = v.type;
-      gr.mandatory = v.mandatory || false;
-      gr.order = v.order;
-      if (v.default_value) gr.default_value = v.default_value;
-      if (v.tooltip) gr.tooltip = v.tooltip;
-      gr.active = true;
-      gr.insert();
-    });
-
-    gs.info('Created ' + variables.length + ' variables for catalog item');
+  operations:
+    - table: item_option_new
+      save_as: laptop_model
+      data: {cat_item: "[cat_item_sys_id]", name: "laptop_model", question_text: "Laptop Model", type: 3, mandatory: true, order: 100}
+    - table: item_option_new
+      data: {cat_item: "[cat_item_sys_id]", name: "business_justification", question_text: "Business Justification", type: 2, mandatory: true, order: 200}
+    - table: item_option_new
+      data: {cat_item: "[cat_item_sys_id]", name: "needed_by_date", question_text: "Date Needed By", type: 9, mandatory: false, order: 300}
+    - table: item_option_new
+      data: {cat_item: "[cat_item_sys_id]", name: "replace_existing", question_text: "Is this replacing an existing laptop?", type: 1, mandatory: true, order: 400, default_value: "No"}
+    - table: question_choice
+      data: {question: "${laptop_model}", text: "Standard (Dell Latitude 5540)", value: "standard", misc: 1200, order: 100}
+    - table: question_choice
+      data: {question: "${laptop_model}", text: "Developer (MacBook Pro 14)", value: "developer", misc: 2400, order: 200}
 ```
 
-**Add choices for Multiple Choice variables:**
-```
-Tool: SN-Execute-Background-Script
-Parameters:
-  description: Create choices for laptop model variable
-  script: |
-    var choices = [
-      { text: 'Standard (Dell Latitude 5540)', value: 'standard', price: 1200, order: 100 },
-      { text: 'Performance (Dell Latitude 7640)', value: 'performance', price: 1800, order: 200 },
-      { text: 'Developer (MacBook Pro 14")', value: 'developer', price: 2400, order: 300 },
-      { text: 'Executive (MacBook Pro 16")', value: 'executive', price: 3200, order: 400 }
-    ];
+`question_choice.misc` is the choice's price. A call takes at most 100 operations and removes what it created if one fails.
 
-    choices.forEach(function(c) {
-      var gr = new GlideRecord('question_choice');
-      gr.initialize();
-      gr.question = '[laptop_model_var_sys_id]';
-      gr.text = c.text;
-      gr.value = c.value;
-      gr.price = c.price || 0;
-      gr.order = c.order;
-      gr.inactive = false;
-      gr.insert();
-    });
+### Step 5: Configure Approvals
 
-    gs.info('Created ' + choices.length + ' choices for laptop model');
-```
-
-### Step 5: Configure Approval Rules
-
-Set up approval requirements based on item cost or other criteria.
+Approvals for a catalog request are steps in the flow or workflow that fulfills the item. Find an existing one that matches the approval requirement:
 
 **Using MCP:**
 ```
-Tool: SN-Create-Record
+Tool: SN-Query-Table
 Parameters:
-  table_name: sysapproval_group
-  fields:
-    document_id: [cat_item_sys_id]
-    assignment_group: [manager_approval_group_sys_id]
-    approval_column: approval
-    condition: "price>0"
-    order: 100
-    approval: requested
+  table_name: sys_hub_flow
+  query: active=true^nameLIKEapproval
+  fields: sys_id,name,description
+  limit: 20
 ```
 
-**Using REST API:**
-```bash
-POST /api/now/table/sysapproval_group
-Content-Type: application/json
+Attach it to the item (use `workflow` instead for a legacy `wf_workflow` workflow):
 
-{
-  "document_id": "[cat_item_sys_id]",
-  "assignment_group": "[manager_approval_group_sys_id]",
-  "approval_column": "approval",
-  "condition": "price>0",
-  "order": "100"
-}
 ```
+Tool: SN-Update-Record
+Parameters:
+  table_name: sc_cat_item
+  sys_id: [cat_item_sys_id]
+  data:
+    flow_designer_flow: [flow_sys_id]
+```
+
+If none fits (for example, "Director approval above $2,000"), the flow has to be built in Workflow Studio / Flow Designer.
 
 ### Step 6: Link Item to Category
 
@@ -300,7 +251,7 @@ Create the item-to-category association for catalog navigation.
 Tool: SN-Create-Record
 Parameters:
   table_name: sc_cat_item_category
-  fields:
+  data:
     sc_cat_item: [cat_item_sys_id]
     sc_category: [category_sys_id]
 ```
@@ -322,14 +273,11 @@ Verify the complete item configuration before publishing.
 
 **Using MCP:**
 ```
-Tool: SN-Query-Table
+Tool: SN-Catalog-Get-Item
 Parameters:
-  table_name: item_option_new
-  query: cat_item=[cat_item_sys_id]^active=true
-  fields: name,question_text,type,mandatory,order,default_value
-  limit: 30
-  order_by: order
+  sys_id: [cat_item_sys_id]
 ```
+Check every variable's `type_code`, `mandatory`, and `choices`. Variables that belong to a variable set can be missing from `variables`; query `item_option_new` by `variable_set` for those.
 
 **Check the item in the catalog API:**
 ```bash
@@ -342,7 +290,7 @@ Tool: SN-Update-Record
 Parameters:
   table_name: sc_cat_item
   sys_id: [cat_item_sys_id]
-  fields:
+  data:
     active: true
     visible_standalone: true
 ```
@@ -353,12 +301,13 @@ Parameters:
 
 | Tool | When to Use |
 |------|-------------|
-| `SN-Query-Table` | Query existing categories, items, variables, and approvals |
-| `SN-Create-Record` | Create new items, variables, choices, categories, and approval rules |
+| `SN-Query-Table` | Query existing categories, items, variables, and flows |
+| `SN-Create-Record` | Create new items and categories |
 | `SN-Update-Record` | Activate items, update configurations |
 | `SN-Natural-Language-Search` | Find existing similar items or categories by description |
 | `SN-Discover-Table-Schema` | Explore field definitions for catalog tables |
-| `SN-Execute-Background-Script` | Batch-create variables, choices, and complex configurations |
+| `SN-Batch-Create` | Create variables and choices together |
+| `SN-Catalog-Get-Item` | Check the finished form |
 
 ### REST API Reference
 
@@ -392,12 +341,12 @@ Parameters:
 ### Item Not Visible in Catalog
 
 **Cause:** Item is inactive, not linked to a catalog, or the user lacks the required role/group to see it
-**Solution:** Verify `active=true`, `sc_catalogs` is set, and check `sc_cat_item_user_criteria` for access restrictions.
+**Solution:** Verify `active=true`, `sc_catalogs` is set, and check `sc_cat_item_user_criteria_mtom` and `sc_cat_item_user_criteria_no_mtom` for access restrictions.
 
 ### Approval Not Triggering
 
-**Cause:** Approval rule condition does not match, or no approval group is configured for the item
-**Solution:** Review `sysapproval_group` records for the item. Verify the condition expression evaluates to true for the request.
+**Cause:** The item has no flow or workflow with an approval step, or the step's condition does not match
+**Solution:** Check `flow_designer_flow` / `workflow` on the item, then the flow's execution details for the request.
 
 ### Choices Not Displaying for Dropdown
 
@@ -424,14 +373,14 @@ Parameters:
 Tool: SN-Create-Record
 Parameters:
   table_name: sc_cat_item
-  fields:
+  data:
     name: "Software License Request"
     short_description: "Request new or additional software licenses"
     category: [software_category_sys_id]
     sc_catalogs: [catalog_sys_id]
     active: true
     type: item
-    fulfillment_group: [software_team_sys_id]
+    group: [software_team_sys_id]
     order: 200
 ```
 
@@ -439,13 +388,13 @@ Parameters:
 
 **Input:** "Create 3 items for the HR category: Badge Replacement ($25), Desk Relocation (free), and Ergonomic Assessment (free)"
 
-Use the batch background script approach from Step 4, creating all three items and their variables in a single script execution.
+Use one `SN-Batch-Create` call as in Step 4: give each item a `save_as` name and reference it from that item's variables.
 
 ## Related Skills
 
-- `catalog/variable-management` - Advanced variable configuration and variable sets
-- `catalog/ui-policies` - Dynamic form behavior based on variable values
-- `catalog/approval-workflows` - Complex approval routing and escalation
-- `catalog/item-creation` - Standard item creation procedures
-- `catalog/request-fulfillment` - Fulfillment workflow configuration
-- `catalog/multi-turn-ordering` - Conversational ordering via Virtual Agent
+- `variable-management` - Advanced variable configuration and variable sets
+- `ui-policies` - Dynamic form behavior based on variable values
+- `approval-workflows` - Complex approval routing and escalation
+- `item-creation` - Standard item creation procedures
+- `request-fulfillment` - Fulfillment workflow configuration
+- `multi-turn-ordering` - Conversational ordering via Virtual Agent
